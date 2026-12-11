@@ -7,6 +7,7 @@ export default function FormularioUsuario({ inicial = {}, enviar, editar = false
   const [ocupado, setOcupado] = useState(false);
   const [errores, setErrores] = useState({});
   const [mensaje, setMensaje] = useState("");
+  const [operacionExitosa, setOperacionExitosa] = useState(false);
   function cambiar(e) { const { name, value } = e.target; setDatos(d => ({ ...d, [name]: value, ...(name === "region" ? { comuna: "" } : {}) })); }
   async function submit(e) {
     e.preventDefault();
@@ -16,6 +17,7 @@ export default function FormularioUsuario({ inicial = {}, enviar, editar = false
     setOcupado(true);
     try {
       const resultado = await enviar(datos);
+      setOperacionExitosa(Boolean(resultado.ok));
       if (!resultado.ok) {
         setErrores(resultado.errores ?? {});
         setMensaje(resultado.mensaje ?? "Revisa los campos indicados.");
@@ -38,7 +40,7 @@ export default function FormularioUsuario({ inicial = {}, enviar, editar = false
     <label>Región<select name="region" value={normalizarRegion(datos.region)} onChange={cambiar} required><option value="">Selecciona una región</option>{Object.keys(regionesComunas).map(r => <option key={r} value={r}>{r}</option>)}</select>{errores.region && <small className="usuario-error">{errores.region}</small>}</label>
     <label>Comuna<select name="comuna" value={datos.comuna} onChange={cambiar} required><option value="">Selecciona una comuna</option>{comunasDeRegion(datos.region).map(c => <option key={c} value={c}>{c}</option>)}</select>{errores.comuna && <small className="usuario-error">{errores.comuna}</small>}</label>
     {administrador && <label>Rol<select name="rol" value={datos.rol} onChange={cambiar}><option value="cliente">Cliente</option><option value="admin">Administrador</option><option value="vendedor">Vendedor</option></select></label>}
-    {mensaje && <p role="status" className={Object.keys(errores).length ? "usuario-error" : "usuario-exito"}>{mensaje}</p>}
+    {mensaje && <p role="status" className={operacionExitosa ? "usuario-exito" : "usuario-error"}>{mensaje}</p>}
     <button type="submit" disabled={ocupado}>{editar ? "Guardar cambios" : "Registrar usuario"}</button>
   </form>;
 }
