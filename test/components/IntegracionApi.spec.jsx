@@ -34,7 +34,40 @@ describe("Integración EA3 con API simulada", () => {
  it("renueva una vez al recibir 401 y reintenta la consulta",async()=>{let intentos=0;responder=c=>c.url==="/auth/refresh"?respuesta(c,{accessToken:"nuevo",usuario:cliente}):++intentos===1?fallo(c,401):respuesta(c,[]);await api.get("/pedidos");expect(intentos).toBe(2);expect(llamadas.filter(c=>c.url==="/auth/refresh").length).toBe(1);});
  it("no renueva ante un 403",async()=>{responder=c=>fallo(c,403);await expectAsync(api.get("/usuarios")).toBeRejected();expect(llamadas.some(c=>c.url==="/auth/refresh")).toBeFalse();});
  it("restaura sesión usando refresh, sin guardar JWT en localStorage",async()=>{let estado;responder=c=>c.url==="/auth/refresh"?respuesta(c,{accessToken:"secreto-prueba",usuario:cliente}):respuesta(c,[]);function Observador(){const valor=useUsuarios();useEffect(()=>{estado=valor;},[valor]);return <p>{valor.sesion?.nombre}</p>;}await act(async()=>raiz.render(<UsuariosProvider><Observador/></UsuariosProvider>));await esperarCarga(()=>estado);expect(estado.sesion.id).toBe("cli");expect(JSON.stringify(localStorage)).not.toContain("secreto-prueba");});
- it("muestra mensaje del servidor cuando falla login",async()=>{let estado;responder=c=>fallo(c,401);function Observador(){const valor=useUsuarios();useEffect(()=>{estado=valor;},[valor]);return null;}await act(async()=>raiz.render(<UsuariosProvider><Observador/></UsuariosProvider>));let result;await act(async()=>{result=await estado.ingresar("a@gmail.com","mal");});expect(result.ok).toBeFalse();expect(result.mensaje).toBe("Acceso denegado");});
+ it("muestra mensaje del servidor cuando falla login", async () => {
+  let estado;
+
+  responder = c => fallo(c, 401);
+
+  function Observador() {
+    const valor = useUsuarios();
+
+    useEffect(() => {
+      estado = valor;
+    }, [valor]);
+
+    return null;
+  }
+
+  await act(async () =>
+    raiz.render(
+      <UsuariosProvider>
+        <Observador />
+      </UsuariosProvider>
+    )
+  );
+
+  await esperarCarga(() => estado);
+
+  let result;
+
+  await act(async () => {
+    result = await estado.ingresar("a@gmail.com", "mal");
+  });
+
+  expect(result.ok).toBeFalse();
+  expect(result.mensaje).toBe("Acceso denegado");
+});
  it("vendedor no ve editar, eliminar ni crear productos",async()=>{await montar(<ProductosAdmin productos={[producto]} actualizarProductos={()=>{}}/>,"vendedor");expect(nodo.textContent).toContain("Consultar productos");expect(nodo.querySelector('a[href="/admin/producto/nuevo"]')).toBeNull();expect(nodo.querySelector('button[aria-label="Eliminar Torta"]')).toBeNull();});
  it("administrador elimina mediante DELETE y recarga catálogo",async()=>{const recargar=jasmine.createSpy("recargar");spyOn(window,"confirm").and.returnValue(true);await montar(<ProductosAdmin productos={[producto]} actualizarProductos={recargar}/>);await act(async()=>nodo.querySelector('button[aria-label="Eliminar Torta"]').click());expect(llamadas.some(c=>c.method==="delete"&&c.url==="/productos/T1")).toBeTrue();expect(recargar).toHaveBeenCalled();});
  it("vendedor no puede entrar a crear productos por URL",async()=>{await montar(<Router productos={[producto]} sesion={{...cliente,rol:"vendedor"}} cantidadTotal={0}/>,"vendedor","/admin/producto/nuevo");expect(nodo.querySelector("h1")?.textContent).not.toBe("Nuevo producto");});

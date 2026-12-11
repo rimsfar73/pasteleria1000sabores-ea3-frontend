@@ -105,8 +105,46 @@ api.interceptors.response.use(response => response, async error => {
   }
   throw error;
 });
+
+const mensajesHttp = {
+  400: "La solicitud contiene datos inválidos. Revisa la información ingresada.",
+  401: "No se pudo autenticar. Verifica tus credenciales o vuelve a iniciar sesión.",
+  403: "No tienes permisos para realizar esta operación.",
+  404: "El recurso solicitado no existe.",
+  409: "Existe un conflicto con los datos actuales. Actualiza la información.",
+  422: "No se pudo procesar la solicitud. Revisa los datos ingresados.",
+  429: "Demasiadas solicitudes. Espera un momento antes de intentar nuevamente.",
+  500: "Ocurrió un error interno en el servidor. Intenta nuevamente.",
+  503: "El servicio no está disponible temporalmente. Intenta más tarde.",
+};
+
 export function mensajeError(error) {
-  return error.response?.data?.mensaje || (error.code === "ECONNABORTED"
-    ? "El servidor demoró demasiado. Intenta nuevamente."
-    : "No se pudo conectar con el servidor. Comprueba que el backend esté iniciado.");
+  // 1. El servidor respondió con un error HTTP.
+  if (error?.response) {
+    const mensaje = error.response.data?.mensaje;
+
+    // Prioriza el mensaje funcional entregado por el backend.
+    if (typeof mensaje === "string" && mensaje.trim()) {
+      return mensaje;
+    }
+
+    return mensajesHttp[error.response.status]
+      || "El servidor respondió con un error. Intenta nuevamente.";
+  }
+
+  // 2. Se agotó el tiempo de espera.
+  if (
+    error?.code === "ECONNABORTED"
+    || error?.code === "ETIMEDOUT"
+  ) {
+    return "El servidor demoró demasiado. Intenta nuevamente.";
+  }
+
+  // 3. La solicitud fue enviada, pero no hubo respuesta.
+  if (error?.request || error?.code === "ERR_NETWORK") {
+    return "No se pudo conectar con el servidor. Comprueba tu conexión y que el backend esté iniciado.";
+  }
+
+  // 4. Error local, de configuración o inesperado.
+  return "No se pudo preparar la solicitud. Intenta nuevamente.";
 }

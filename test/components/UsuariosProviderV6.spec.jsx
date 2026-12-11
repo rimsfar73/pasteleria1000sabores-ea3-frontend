@@ -1,4 +1,3 @@
-
 import { act, useEffect } from "react";
 import { UsuariosProvider } from "../../src/hooks/useUsuarios.jsx";
 import { useUsuarios } from "../../src/hooks/useUsuarios.js";
@@ -35,6 +34,17 @@ describe("EA3 V6 · CRUD de cuentas contra API y sesión de usuario", () => {
         <Observador />
       </UsuariosProvider>
     );
+
+    // Cada act permite que React publique el estado actualizado.
+    for (let intento = 0; intento < 200 && (!estado || estado.cargando); intento++) {
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 10));
+      });
+    }
+
+    if (!estado || estado.cargando) {
+      throw new Error("La recuperación de sesión no terminó en el plazo de prueba.");
+    }
   }
 
   beforeEach(() => {
@@ -76,22 +86,11 @@ describe("EA3 V6 · CRUD de cuentas contra API y sesión de usuario", () => {
   it("recupera sesión del navegador mediante refresh", async () => {
     await levantar();
 
-    // Verifica que el provider complete la recuperación.
-    // No depende de capturar un evento global.
-    await act(async () => {
-      for (let intento = 0; intento < 20; intento++) {
-        if (estado?.sesion?.id === "u1") {
-          break;
-        }
-
-        await new Promise((resolve) => setTimeout(resolve, 50));
-      }
-    });
-
     expect(
       peticiones.some((config) => config.url === "/auth/refresh")
     ).toBeTrue();
 
+    expect(estado?.cargando).toBeFalse();
     expect(estado?.sesion?.id).toBe("u1");
 
     expect(e.nodo.textContent).toContain("Persona");

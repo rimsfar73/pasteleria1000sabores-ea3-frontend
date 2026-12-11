@@ -98,7 +98,12 @@ describe("EA3 V6 · hooks de datos reales y carrito (regresión de EA2)", () => 
     expect(estado.productos[0].stock).toBe(7);
   });
   it("maneja fallo de red y ofrece mensaje recuperable",async()=>{
-    responder=()=>Promise.reject(new Error('Servidor desconectado'));
+    responder = () => Promise.reject(
+  Object.assign(new Error("Servidor desconectado"), {
+    code: "ERR_NETWORK",
+    request: {},
+  })
+);
     await e.montar(<ProductosObservador/>);
     expect(estado.cargando).toBeFalse();
     expect(estado.error).toContain('No se pudo conectar');
