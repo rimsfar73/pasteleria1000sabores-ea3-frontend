@@ -42,11 +42,11 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
       expect(campo(nombre).closest("label").querySelector("small")?.textContent).toBe(mensaje);
     }
     expect(estado().textContent).toBe("Corrige los datos");
-    expect(estado().classList.contains("lucia-error")).toBeTrue();
+    expect(estado().classList.contains("usuario-error")).toBeTrue();
     await enviarFormulario();
-    expect(e.nodo.querySelectorAll("small.lucia-error").length).toBe(0);
+    expect(e.nodo.querySelectorAll("small.usuario-error").length).toBe(0);
     expect(estado().textContent).toBe("Operación realizada correctamente.");
-    expect(estado().classList.contains("lucia-exito")).toBeTrue();
+    expect(estado().classList.contains("usuario-exito")).toBeTrue();
     expect(enviar).toHaveBeenCalledTimes(2);
   });
 
@@ -55,7 +55,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     await e.montar(<FormularioUsuario enviar={enviar} />);
     await enviarFormulario();
     expect(estado().textContent).toBe("Revisa los campos indicados.");
-    expect(e.nodo.querySelectorAll("small.lucia-error").length).toBe(0);
+    expect(e.nodo.querySelectorAll("small.usuario-error").length).toBe(0);
     expect(boton().disabled).toBeFalse();
   });
 
