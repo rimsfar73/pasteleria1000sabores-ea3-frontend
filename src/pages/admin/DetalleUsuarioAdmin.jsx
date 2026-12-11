@@ -9,7 +9,7 @@ export default function DetalleUsuarioAdmin() {
 
   if (!usuario) {
     return (
-      <section className="lucia-contenedor detalle-usuario-admin">
+      <section className="usuario-contenedor detalle-usuario-admin">
         <h1>Usuario no encontrado</h1>
 
         <div className="detalle-usuario-acciones">
@@ -25,7 +25,7 @@ export default function DetalleUsuarioAdmin() {
   }
 
   return (
-    <section className="lucia-contenedor detalle-usuario-admin">
+    <section className="usuario-contenedor detalle-usuario-admin">
       <h1>Detalle del usuario</h1>
 
       <div className="detalle-usuario-informacion">

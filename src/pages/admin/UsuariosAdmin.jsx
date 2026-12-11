@@ -12,7 +12,7 @@ export default function UsuariosAdmin() {
   }
 
   return (
-    <section className="lucia-contenedor usuarios-admin">
+    <section className="usuario-contenedor usuarios-admin">
       <div className="usuarios-admin-encabezado">
         <h1>Administración de usuarios</h1>
         <p>Usuarios guardados en la base de datos.</p>
@@ -27,13 +27,13 @@ export default function UsuariosAdmin() {
       </div>
 
       {errorPersistencia && (
-        <p role="alert" className="lucia-error">
+        <p role="alert" className="usuario-error">
           {errorPersistencia}
         </p>
       )}
 
-      <div className="lucia-tabla-wrap usuarios-admin-tabla-wrap">
-        <table className="lucia-tabla usuarios-admin-tabla">
+      <div className="usuario-tabla-wrap usuarios-admin-tabla-wrap">
+        <table className="usuario-tabla usuarios-admin-tabla">
           <thead>
             <tr>
               <th>Nombre</th>
