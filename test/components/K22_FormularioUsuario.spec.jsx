@@ -55,6 +55,8 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     await e.montar(<FormularioUsuario enviar={enviar} />);
     await enviarFormulario();
     expect(estado().textContent).toBe("Revisa los campos indicados.");
+    expect(estado().classList.contains("usuario-error")).toBeTrue();
+    expect(estado().classList.contains("usuario-exito")).toBeFalse();
     expect(e.nodo.querySelectorAll("small.usuario-error").length).toBe(0);
     expect(boton().disabled).toBeFalse();
   });
@@ -173,6 +175,8 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     expect(crear).toHaveBeenCalledTimes(1);
     expect(formulario()).not.toBeNull();
     expect(estado().textContent).toBe("RUN duplicado");
+    expect(estado().classList.contains("usuario-error")).toBeTrue();
+    expect(estado().classList.contains("usuario-exito")).toBeFalse();
   });
 
   it("edición administrativa exitosa envía el id correcto y vuelve al listado", async () => {
@@ -194,5 +198,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     expect(actualizar).toHaveBeenCalledTimes(1);
     expect(campo("nombre").value).toBe("Nombre pendiente");
     expect(estado().textContent).toBe("Edición rechazada");
+    expect(estado().classList.contains("usuario-error")).toBeTrue();
+    expect(estado().classList.contains("usuario-exito")).toBeFalse();
   });
 });
