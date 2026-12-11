@@ -30,7 +30,7 @@ describe("ETF K22.5 - Validaciones y casos limite", () => {
   });
 
   it("admite edicion sin contrasena", () => {
-    const { clave, confirmacion, ...datos } = usuarioMock;
+    const { clave: _clave, confirmacion: _confirmacion, ...datos } = usuarioMock;
     const r = validarUsuario(
       datos, [usuarioMock], usuarioMock.id,
       { exigirClave: false }
