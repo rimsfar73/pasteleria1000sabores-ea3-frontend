@@ -30,6 +30,56 @@ describe("ETF K22.4 · checkout, cotización y recuperación de errores", () => 
   });
   afterEach(async () => { await e.destruir(); });
 
+  // Comprobamos el número normalizado que recibe Spring Boot.
+  it("acepta celulares y teléfonos fijos sin duplicar el prefijo", async () => {
+    await e.montar(pantalla());
+    const telefono = campo("telefono");
+
+    for (const [entrada, esperado] of [
+      ["12345678", "+56912345678"],
+      ["+56 9 1234 5678", "+56912345678"],
+      ["+56 2 2345 6789", "+56223456789"],
+      ["32 234 5678", "+56322345678"]
+    ]) {
+      await e.escribir(telefono, entrada);
+      await enviar();
+      expect(post.calls.mostRecent().args[1].telefono).toBe(esperado);
+    }
+  });
+
+  it("invalida la cotización al cambiar de tipo o código de área", async () => {
+    await e.montar(pantalla());
+    const numero = campo("telefono");
+    await e.escribir(numero, "12345678");
+    await enviar();
+    expect(botonConfirmar()).toBeDefined();
+
+    await e.escribir(e.nodo.querySelector("#tipo-telefono"), "fijo");
+    expect(botonConfirmar()).toBeUndefined();
+    await e.escribir(e.nodo.querySelector("#area-telefono"), "32");
+    await e.escribir(numero, "123");
+    expect(numero.checkValidity()).toBeFalse();
+    await e.escribir(numero, "abc");
+    expect(numero.checkValidity()).toBeFalse();
+    await e.escribir(numero, "2345678");
+    expect(numero.checkValidity()).toBeTrue();
+    await enviar();
+    expect(post.calls.mostRecent().args[1].telefono).toBe("+56322345678");
+  });
+
+  it("distingue ambos pagos y muestra el cero sin signo negativo", async () => {
+    await e.montar(pantalla());
+    expect(e.nodo.textContent).toContain("se registrará el pedido");
+    await enviar();
+    expect(e.nodo.textContent).toContain("Descuento: $0");
+
+    await e.escribir(campo("resultadoPago"), "RECHAZADO");
+    expect(e.nodo.textContent).toContain("sin crear un pedido");
+    expect(e.nodo.textContent).not.toContain("se registrará el pedido");
+    post.and.resolveTo({ data: { ...cotizacion, descuento: 1000 } });
+    await enviar();
+    expect(e.nodo.textContent).toContain("Descuento: −$1.000");
+  });
   it("muestra carrito vacío y enlace al catálogo con las propiedades por defecto", async () => {
     await e.montar(<Checkout />);
     expect(e.nodo.textContent).toContain("Tu carrito está vacío");

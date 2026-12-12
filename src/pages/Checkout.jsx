@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import TelefonoChile from "../components/TelefonoChile";
 import { Link } from "react-router-dom";
 import { Alert, Button, Card, Col, Container, Form, Row } from "react-bootstrap";
 import { api, mensajeError } from "../services/api";
@@ -40,6 +41,11 @@ export default function Checkout({ sesion = {}, carrito = [], codigoCupon = "",
 
   function cambiar(evento) {
     const { name, value } = evento.target;
+    actualizarCampo(name, value);
+  }
+
+  // Cualquier cambio en la entrega invalida la cotización anterior.
+  function actualizarCampo(name, value) {
     setDatos(d => ({ ...d, [name]: value, ...(name === "region" ? { comuna: "" } : {}) }));
     setCotizacion(null);
     clave.current = null;
@@ -114,11 +120,9 @@ export default function Checkout({ sesion = {}, carrito = [], codigoCupon = "",
             <Form.Label>Correo electrónico</Form.Label>
             <Form.Control name="correo" type="email" value={datos.correo} readOnly required />
           </Form.Group>
-          <Form.Group className="mb-3" controlId="checkout-telefono">
-            <Form.Label>Teléfono</Form.Label>
-            <Form.Control name="telefono" type="tel" value={datos.telefono} onChange={cambiar}
-              pattern="[+0-9 ]{8,20}" placeholder="+56912345678" required />
-          </Form.Group>
+          <TelefonoChile
+            alCambiar={valor => actualizarCampo("telefono", valor)}
+          />
           <Row><Col md={8}><Form.Group className="mb-3" controlId="checkout-direccion">
             <Form.Label>Dirección</Form.Label>
             <Form.Control name="direccion" value={datos.direccion} onChange={cambiar} maxLength={255} required />
@@ -150,9 +154,16 @@ export default function Checkout({ sesion = {}, carrito = [], codigoCupon = "",
               <option value="APROBADO">Simular pago aprobado</option>
               <option value="RECHAZADO">Simular pago rechazado</option>
             </Form.Select>
-            <Form.Text>La simulación no realiza cobros reales. El backend rechazará la compra sin descontar stock.</Form.Text>
+            {/* Explicamos el efecto de la opción seleccionada antes de confirmar. */}
+            <Form.Text aria-live="polite">
+              {datos.resultadoPago === "APROBADO"
+                ? "Al confirmar, se registrará el pedido y se descontará el stock."
+                : "El pago se rechazará sin crear un pedido ni descontar stock."}
+            </Form.Text>
           </Form.Group>
-          <Button type="submit" disabled={ocupado}>Consultar total y stock</Button>
+          <Button type="submit" variant="consulta" disabled={ocupado}>
+            Consultar total y stock
+          </Button>
         </Form>
         {codigoCupon === "DUOC15" && !sesion.estudianteDuoc &&
           <Alert variant="warning" className="mt-3">El cupón DUOC requiere validación previa por un administrador.</Alert>}
@@ -168,14 +179,15 @@ export default function Checkout({ sesion = {}, carrito = [], codigoCupon = "",
       <hr />
       {cotizacionVigente ? <>
         <p>Subtotal: {formatoPrecio(cotizacion.respuesta.subtotal)}</p>
-        <p>Descuento: −{formatoPrecio(cotizacion.respuesta.descuento)}</p>
+        {/* Solo se muestra el signo menos cuando hay un descuento real. */}
+        <p>
+          Descuento: {cotizacion.respuesta.descuento > 0 && "−"}
+          {formatoPrecio(cotizacion.respuesta.descuento)}
+        </p>
         <p>Neto sin IVA: {formatoPrecio(cotizacion.respuesta.totalNeto)}</p>
         <p>IVA incluido: {formatoPrecio(cotizacion.respuesta.totalIva)}</p>
-        <strong>Total: {formatoPrecio(cotizacion.respuesta.total)}</strong>
+        <strong className="fs-5">Total: {formatoPrecio(cotizacion.respuesta.total)}</strong>
         <p className="small text-muted">El servidor vuelve a validar precios, descuentos y stock al confirmar.</p>
-        {datos.resultadoPago === "RECHAZADO" && <Alert variant="warning">
-          Se demostrará un pago rechazado: la API responderá 422 y no creará un pedido.
-        </Alert>}
         <Button type="button" variant="success" disabled={ocupado} onClick={confirmar}>
           Confirmar pedido
         </Button>

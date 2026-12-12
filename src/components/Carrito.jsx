@@ -272,7 +272,7 @@ function Carrito({
                     ) : (
                       <Button
                         type="submit"
-                        variant="primary"
+                        variant="consulta"
                         disabled={
                           !cuponIngresado.trim() ||
                           !stockValido

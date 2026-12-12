@@ -80,3 +80,16 @@ a {
 .ea3-resumen {background:#fff5ed;padding:1.5rem;border-radius:12px;margin:1rem 0;}
 .ea3-pagina button {background:#844b35;color:white;border:0;padding:.6rem 1rem;border-radius:5px;}
 button:disabled {opacity:.5;cursor:not-allowed;}
+
+/* Consultas y cupones usan el café de la tienda. La confirmación sigue en verde. */
+.btn.btn-consulta {
+  --bs-btn-color: white;
+  --bs-btn-bg: #844b35;
+  --bs-btn-hover-color: white;
+  --bs-btn-hover-bg: #603424;
+  --bs-btn-active-bg: #603424;
+  --bs-btn-active-color: white;
+  --bs-btn-disabled-color: white;
+  --bs-btn-disabled-bg: #844b35;
+  --bs-btn-focus-shadow-rgb: 132, 75, 53;
+}
