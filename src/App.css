@@ -78,8 +78,5 @@ a {
 /* Páginas conectadas a la API. */
 .ea3-pagina {max-width:1100px;margin:2rem auto;padding:1.5rem;}
 .ea3-resumen {background:#fff5ed;padding:1.5rem;border-radius:12px;margin:1rem 0;}
-.ea3-menu {display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;background:#844b35;color:white;padding:1.5rem;}
-.ea3-menu nav {display:flex;gap:1rem;flex-wrap:wrap;align-items:center;}
-.ea3-menu a {color:white;}
 .ea3-pagina button {background:#844b35;color:white;border:0;padding:.6rem 1rem;border-radius:5px;}
 button:disabled {opacity:.5;cursor:not-allowed;}
