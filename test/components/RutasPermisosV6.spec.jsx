@@ -19,6 +19,21 @@ describe("EA3 V6 · permisos reales de rutas y regresión de navegación", () =>
       subtotal={carrito.length?45000:0} descuento={0} total={carrito.length?45000:0} codigoCupon="" onCerrarSesion={async()=>true}/> ,
     { ruta, contexto:{ sesion, usuarios:sesion?[sesion]:[] } });
   }
+
+  // Todas las vistas comparten el mismo destino para saltar el menú.
+  it("mantiene un solo contenido principal en el catálogo y el detalle", async () => {
+    for (const ruta of ["/productos", "/producto/TC001", "/producto/XYZ"]) {
+      await visita(ruta);
+      const principal = e.nodo.querySelector("main");
+      const salto = e.nodo.querySelector('a[href="#contenido"]');
+
+      expect(e.nodo.querySelectorAll("main").length).toBe(1);
+      expect(salto).not.toBeNull();
+      expect(principal.id).toBe("contenido");
+      expect(principal.getAttribute("tabindex")).toBe("-1");
+    }
+  });
+
   it("inicio y catálogo son públicos", async()=>{
     await visita('/');
     expect(e.nodo.textContent).toContain('Momentos inolvidables');

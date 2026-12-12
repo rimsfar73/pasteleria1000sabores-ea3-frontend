@@ -23,11 +23,15 @@ export default function FormularioProducto({ titulo, inicial = VACIO, productos,
     setErrores((anterior) => ({ ...anterior, [name]: undefined }));
   }
 
+  // Al validar, llevamos el foco al primer campo que necesita corrección.
   async function enviar(evento) {
     evento.preventDefault();
     const resultado = validarDatosProducto(formulario, productos, esEdicion ? inicial.codigo : null);
     if (!resultado.valido) {
       setErrores(resultado.errores);
+      const campos = Array.from(evento.currentTarget.elements);
+      const primero = campos.find((campo) => resultado.errores[campo.name]);
+      primero?.focus();
       return;
     }
     if (ocupado) return;
@@ -52,7 +56,7 @@ export default function FormularioProducto({ titulo, inicial = VACIO, productos,
   );
 
   return (
-    <main className="formulario-producto-pagina">
+    <section className="formulario-producto-pagina">
       <h1>{titulo}</h1>
       <form onSubmit={enviar} noValidate>
         {errores.general && <p role="alert">{errores.general}</p>}
@@ -60,17 +64,43 @@ export default function FormularioProducto({ titulo, inicial = VACIO, productos,
         {campo("nombre", "Nombre")}
         <div className="campo-producto">
           <label htmlFor="producto-descripcion">Descripción</label>
-          <textarea id="producto-descripcion" name="descripcion" rows="3"
-            value={formulario.descripcion} onChange={cambiar} aria-invalid={Boolean(errores.descripcion)} />
-          {errores.descripcion && <small className="error-producto">{errores.descripcion}</small>}
+          <textarea
+            id="producto-descripcion"
+            name="descripcion"
+            rows="3"
+            value={formulario.descripcion}
+            onChange={cambiar}
+            aria-invalid={Boolean(errores.descripcion)}
+            aria-describedby={errores.descripcion ? "error-descripcion" : undefined}
+          />
+          {errores.descripcion && (
+            <small id="error-descripcion" className="error-producto">
+              {errores.descripcion}
+            </small>
+          )}
         </div>
+
+        {/* El lector de pantalla relaciona cada campo con su mensaje. */}
         <div className="campo-producto">
           <label htmlFor="producto-categoria">Categoría</label>
-          <select id="producto-categoria" name="categoria" value={formulario.categoria} onChange={cambiar}>
+          <select
+            id="producto-categoria"
+            name="categoria"
+            value={formulario.categoria}
+            onChange={cambiar}
+            aria-invalid={Boolean(errores.categoria)}
+            aria-describedby={errores.categoria ? "error-categoria" : undefined}
+          >
             <option value="">Selecciona una categoría</option>
-            {categorias.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+            {categorias.map((cat) => (
+              <option key={cat} value={cat}>{cat}</option>
+            ))}
           </select>
-          {errores.categoria && <small className="error-producto">{errores.categoria}</small>}
+          {errores.categoria && (
+            <small id="error-categoria" className="error-producto">
+              {errores.categoria}
+            </small>
+          )}
         </div>
         {campo("precio", "Precio (CLP)", "number")}
         {campo("stock", "Stock (unidades)", "number")}
@@ -132,6 +162,6 @@ export default function FormularioProducto({ titulo, inicial = VACIO, productos,
           </button>
         </div>
       </form>
-    </main>
+    </section>
   );
 }

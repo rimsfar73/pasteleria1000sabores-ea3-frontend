@@ -8,18 +8,19 @@ body {
   color: #333;
 }
 
-/* Contenedor principal */
-main {
-  padding: 2rem 1rem;
-  min-height: 70vh;
+/* El enlace de salto aparece al recibir el foco del teclado. */
+.salto-contenido:focus {
+  align-self: flex-start;
+  margin: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #844b35;
+  color: white;
 }
 
-/* Encabezado y pie de página coherentes */
-/* Evita aplicar fondos y sombras a encabezados internos. */
-body > #root > header,
-body > #root > footer {
-  background-color: #fff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+.estructura-aplicacion :focus-visible {
+  outline: 3px solid #603424;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px white;
 }
 
 /* Links del router */
@@ -32,8 +33,6 @@ a {
 * {
   box-sizing: border-box;
 }
-/* Aquí agregaremos los estilos de distribución general de la aplicación. */
-
 
 /* Estructura general: mantiene el footer al final de la página. */
 #root {
@@ -45,6 +44,7 @@ a {
 
 /* Contenedor compartido de todas las rutas. */
 .contenido-principal {
+  padding: 2rem 1rem;
   flex: 1 0 auto;
   width: 100%;
   min-height: 0;
@@ -62,16 +62,6 @@ a {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  width: 100%;
-}
-
-.estructura-aplicacion > .contenido-principal {
-  flex: 1 0 auto;
-  min-height: 0;
-}
-
-.estructura-aplicacion > .pie-pagina {
-  flex-shrink: 0;
   width: 100%;
 }
 
