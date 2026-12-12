@@ -33,7 +33,7 @@ function Encabezado({ abrirCarrito, cantidadTotal, sesion = null, onCerrarSesion
         />
 
         <Navbar.Collapse id="menu-principal">
-          <Nav className="ms-auto">
+          <Nav className="ms-auto" activeKey="">
             {/* Enlaces conectados con las páginas de router.jsx. */}
             <Nav.Link as={NavLink} className="encabezado-enlace" to="/" end eventKey="inicio">
               Inicio
@@ -73,7 +73,7 @@ function Encabezado({ abrirCarrito, cantidadTotal, sesion = null, onCerrarSesion
               to={sesion?.rol === "cliente" ? "/perfil" : sesion?.rol === "admin" ? "/admin" : sesion?.rol === "vendedor" ? "/admin/productos" : "/login"}
               eventKey="login"
             >
-              {sesion?.rol === "cliente" ? "Mi perfil" : ["admin", "vendedor"].includes(sesion?.rol) ? "Administración" : "Ingresar"}
+              {sesion?.rol === "cliente" ? "Mi perfil" : sesion?.rol === "vendedor" ? "Panel del vendedor" : sesion?.rol === "admin" ? "Administración" : "Ingresar"}
             </Nav.Link>
 
             {sesion && (

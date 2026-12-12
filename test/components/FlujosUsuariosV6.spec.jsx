@@ -10,6 +10,12 @@ describe("EA3 V6 · autenticación, registro y perfil (regresión EA2)", () => {
   beforeEach(() => { e = escenarioV6(); });
   afterEach(async () => { await e.destruir(); });
 
+  it("identifica al vendedor por su rol y lo dirige a la consulta de productos", async () => {
+    await e.montar(<Login />, { contexto: { sesion: { ...e.usuario, nombre: "Sol", rol: "vendedor" } } });
+    expect(e.nodo.querySelector(".login-rol").textContent).toBe("Vendedor");
+    expect(e.nodo.querySelector('a[href="/admin/productos"]')).not.toBeNull();
+    expect(e.nodo.querySelector('a[href="/perfil"]')).toBeNull();
+  });
   it("renderiza login sin sesión y contiene campos de correo y contraseña", async () => {
     await e.montar(<Login />);
     expect(e.nodo.textContent).toContain("Iniciar sesión");
