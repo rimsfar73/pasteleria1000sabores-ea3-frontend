@@ -3,18 +3,26 @@ import { api, mensajeError } from "../../services/api";
 import { useUsuarios } from "../../hooks/useUsuarios.js";
 import { Link } from "react-router-dom";
 import { formatoPrecio } from "../../utils/formatoPrecio";
+import PanelVendedor from "../../components/PanelVendedor";
 import "./ProductosAdmin.css";
 
 export default function ProductosAdmin({ productos, actualizarProductos }) {
   const { sesion } = useUsuarios();
   const administrador = sesion?.rol === "admin";
   const [error, setError] = useState("");
+
+  // El vendedor solo necesita consultar el inventario.
+  if (sesion?.rol === "vendedor") {
+    return <PanelVendedor productos={productos} />;
+  }
+
+  // Solo el administrador tiene acceso a estas acciones.
   async function eliminar(codigo) {
     if (!window.confirm("¿Eliminar este producto del catálogo?")) return;
     try { await api.delete(`/productos/${codigo}`); await actualizarProductos(); } catch(e) { setError(mensajeError(e)); }
   }
   return (
-    <main className="productos-admin">
+    <section className="productos-admin">
       <h1>{administrador ? "Administrar productos" : "Consultar productos"}</h1>
       {error && <p role="alert">{error}</p>}
       {administrador && <Link className="accion-nuevo" to="/admin/producto/nuevo">Nuevo producto</Link>}
@@ -60,6 +68,6 @@ export default function ProductosAdmin({ productos, actualizarProductos }) {
           </table>
         </div>
       )}
-    </main>
+    </section>
   );
 }

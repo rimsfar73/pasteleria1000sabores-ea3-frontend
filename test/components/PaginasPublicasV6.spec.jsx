@@ -139,6 +139,18 @@ describe("EA3 V6 · catálogo, contenido y pedidos HTTP", () => {
     expect(e.nodo.textContent).toContain('Sin velas');
     expect(e.nodo.textContent).toContain('$40.500');
   });
+  // Una búsqueda sin resultados no debe dejar una tabla vacía.
+  it("busca pedidos por destinatario y conserva el enlace de gestión", async () => {
+    responder = () => [{ ...pedido, nombreReceptor: "María" }];
+    await e.montar(<Pedidos gestion />, { ruta: "/admin/pedidos" });
+
+    const buscar = e.nodo.querySelector("input");
+    await e.escribir(buscar, "otro");
+    expect(e.nodo.querySelector("table")).toBeNull();
+
+    await e.escribir(buscar, "MARÍA");
+    expect(e.nodo.querySelector("tbody a").pathname).toBe("/admin/pedidos/PED1");
+  });
   it("listado vendedor usa ruta administrativa",async()=>{
     responder=()=>[pedido];
     await e.montar(<Pedidos gestion/>,{ruta:'/admin/pedidos'});

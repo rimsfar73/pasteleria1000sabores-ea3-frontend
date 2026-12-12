@@ -48,6 +48,7 @@ export default function Login() {
 
   if (sesion) {
     const esAdmin = sesion.rol === "admin";
+    const esVendedor = sesion.rol === "vendedor";
 
     return (
       <>
@@ -66,18 +67,20 @@ export default function Login() {
             <span className="login-etiqueta">Usuario autenticado</span>
             <strong>{sesion.nombre}</strong>
             <span className="login-rol">
-              {esAdmin ? "Administrador" : "Cliente"}
+              {esAdmin ? "Administrador" : esVendedor ? "Vendedor" : "Cliente"}
             </span>
           </div>
 
           <p className="login-descripcion">
             {esAdmin
               ? "Puedes administrar los productos y usuarios de la tienda."
-              : "Tu cuenta está lista para continuar comprando."}
+              : esVendedor
+                ? "Puedes consultar productos y pedidos en modo de solo lectura."
+                : "Tu cuenta está lista para continuar comprando."}
           </p>
 
           <div className="login-acciones">
-            {!esAdmin && (
+            {sesion.rol === "cliente" && (
               <Link
                 className="login-boton login-boton-principal"
                 to="/perfil"
@@ -87,9 +90,9 @@ export default function Login() {
             )}
             <Link
               className="login-boton login-boton-principal"
-              to={esAdmin ? "/admin" : "/productos"}
+              to={esAdmin ? "/admin" : esVendedor ? "/admin/productos" : "/productos"}
             >
-              {esAdmin ? "Ir a Administración" : "Ir al catálogo"}
+              {esAdmin ? "Ir a Administración" : esVendedor ? "Ir al panel del vendedor" : "Ir al catálogo"}
             </Link>
 
             <button

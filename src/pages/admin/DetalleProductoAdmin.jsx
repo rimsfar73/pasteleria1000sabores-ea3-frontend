@@ -10,7 +10,7 @@ export default function DetalleProductoAdmin({ productos = [] }) {
 
   if (!producto) {
     return (
-      <main className="detalle-producto-admin">
+      <section className="detalle-producto-admin">
         <section className="detalle-admin-tarjeta">
           <h1>Producto no encontrado</h1>
           <Link
@@ -20,7 +20,7 @@ export default function DetalleProductoAdmin({ productos = [] }) {
             ← Volver al listado
           </Link>
         </section>
-      </main>
+      </section>
     );
   }
 
@@ -28,13 +28,13 @@ export default function DetalleProductoAdmin({ productos = [] }) {
     Number.isInteger(producto.stock) && producto.stock >= 0;
 
   return (
-    <main className="detalle-producto-admin">
+    <section className="detalle-producto-admin">
       <article className="detalle-admin-tarjeta">
 
         <header className="detalle-admin-encabezado">
           <div>
             <p className="detalle-admin-etiqueta">
-              Administración de productos
+              {sesion?.rol === "vendedor" ? "Consulta de productos" : "Administración de productos"}
             </p>
             <h1>{producto.nombre}</h1>
             <p className="detalle-admin-codigo">
@@ -123,6 +123,6 @@ export default function DetalleProductoAdmin({ productos = [] }) {
         </nav>
 
       </article>
-    </main>
+    </section>
   );
 }

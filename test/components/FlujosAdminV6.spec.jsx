@@ -33,6 +33,40 @@ describe("EA3 V6 · panel admin: usuarios, productos y permisos", () => {
     expect(e.nodo.textContent).toContain('Consultas');
     expect(e.nodo.textContent).toContain('Usuarios');
   });
+  // El nombre y el código deben funcionar con los filtros combinados.
+  it("permite filtrar el inventario y recuperar todos los productos", async () => {
+    const otro = {
+      ...producto,
+      codigo: "PI003",
+      nombre: "Tiramisú",
+      categoria: "Postres",
+      disponible: false,
+      stock: 0
+    };
+
+    await e.montar(
+      <ProductosAdmin productos={[producto, otro]} />,
+      { contexto: ctx({ sesion: { rol: "vendedor" } }) }
+    );
+
+    const buscar = e.nodo.querySelector("input");
+    const [categoria, estado] = e.nodo.querySelectorAll("select");
+
+    await e.escribir(buscar, "tiramisu");
+    expect(e.nodo.textContent).toContain("Sin stock");
+    expect(e.nodo.textContent).not.toContain("TC001");
+
+    await e.escribir(categoria, "Postres");
+    await e.escribir(estado, "Disponible");
+    expect(e.nodo.textContent).toContain("No hay coincidencias");
+
+    await e.hacerClick(e.nodo.querySelector("button"));
+    expect(e.nodo.querySelectorAll("tbody tr").length).toBe(2);
+
+    await e.escribir(buscar, "tc001");
+    expect(e.nodo.querySelector("tbody a").pathname).toBe("/admin/producto/TC001");
+    expect(e.nodo.querySelectorAll("tbody tr").length).toBe(1);
+  });
   it("menú vendedor restringe usuarios y categorías", async () => {
     await e.montar(<MenuAdmin />, { contexto:ctx({sesion:{...e.usuario,rol:'vendedor'}}) });
     expect(e.nodo.textContent).toContain('Pedidos');

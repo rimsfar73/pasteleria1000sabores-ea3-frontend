@@ -1,50 +1,54 @@
-/* Barra de navegación de MenuAdmin.jsx. */
-.menu-admin {
-  padding: 16px 0;
-  background-color: #653725;
+/* Barra común del vendedor y del administrador. */
+.ea3-menu {
+  background: #844b35;
+  padding: 0.8rem 1rem;
 }
 
-/* Nombre del panel: permite ajustar el texto en pantallas pequeñas. */
-.menu-admin .menu-admin-marca {
-  color: #ffffff;
-  font-size: 20px;
-  font-weight: bold;
-  white-space: normal;
+.ea3-menu nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: white;
 }
 
-/* Enlaces disponibles del menú administrativo. */
-.menu-admin .nav-link {
-  color: #ffffff;
+.ea3-menu a {
+  color: white;
+  padding: 0.65rem 1.4rem;
+  border-radius: 10px;
+  text-decoration: none;
 }
 
-.menu-admin .nav-link:hover,
-.menu-admin .nav-link:focus {
-  color: #f5d7bd;
+.ea3-menu a:hover {
+  background: #603424;
+  color: white;
 }
 
-/* Identifica la página actual mediante NavLink de React Router. */
-.menu-admin .nav-link.active {
-  color: #ffffff;
-  font-weight: bold;
-  text-decoration: underline;
-  text-underline-offset: 5px;
+/* React Router identifica la sección seleccionada. */
+.ea3-menu a.active {
+  background: #ffc0cb;
+  color: #542b1d;
+  font-weight: 700;
 }
 
-/* Distingue el acceso a Usuarios, todavía pendiente de integración. */
-.menu-admin .nav-link.disabled {
-  color: #d8c4b8;
+.ea3-menu a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
 }
 
-/* Resalta los enlaces cuando se navega usando el teclado. */
-.menu-admin a:focus-visible {
-  outline: 2px solid #ffffff;
-  outline-offset: 4px;
-}
+/* En móviles el aviso ocupa una línea propia. */
+@media (max-width: 768px) {
+  .ea3-menu nav {
+    gap: 0.5rem;
+  }
 
-/* Reduce el tamaño de la marca en celulares. */
-@media (max-width: 576px) {
-  .menu-admin .menu-admin-marca {
-    max-width: 70%;
-    font-size: 17px;
+  .ea3-menu a {
+    padding: 0.65rem 1rem;
+  }
+
+  .ea3-menu span {
+    width: 100%;
+    text-align: center;
   }
 }

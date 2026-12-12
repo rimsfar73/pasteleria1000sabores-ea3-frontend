@@ -1,0 +1,137 @@
+/* Contenedor común del inventario y los pedidos. */
+.panel-consulta {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  color: #442820;
+  overflow-wrap: anywhere;
+}
+
+.panel-consulta h1 {
+  color: #79412e;
+  margin-bottom: 1.5rem;
+}
+
+.panel-consulta h2 {
+  font-size: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.panel-consulta label {
+  font-weight: 600;
+}
+
+.panel-consulta input,
+.panel-consulta select {
+  margin-top: 0.4rem;
+}
+
+/* Datos de entrega y resumen del pedido. */
+.tarjeta-panel {
+  background: white;
+  border: 1px solid #eadbd3;
+  border-radius: 14px;
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.panel-consulta .boton-panel {
+  display: inline-block;
+  background: #844b35;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.panel-consulta .boton-panel:hover {
+  background: #603424;
+}
+
+.panel-consulta :focus-visible {
+  outline: 3px solid #844b35;
+  outline-offset: 2px;
+}
+
+/* Los indicadores combinan texto y color. */
+.panel-consulta .indicador {
+  display: inline-block;
+  padding: 0.3rem 0.65rem;
+  border-radius: 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.panel-consulta .disponible {
+  background: #e3f4e9;
+  color: #155832;
+}
+
+.panel-consulta .agotado {
+  background: #ffebe5;
+  color: #922e20;
+}
+
+.panel-consulta .pendiente {
+  background: #fff2da;
+  color: #704307;
+}
+
+/* Tabla de escritorio. */
+.panel-consulta .table {
+  --bs-table-color: #442820;
+  --bs-table-border-color: #eadbd3;
+}
+
+.panel-consulta th {
+  background: #f8ede6;
+}
+
+.panel-consulta td,
+.panel-consulta th {
+  padding: 0.85rem;
+}
+
+/* En celular cada fila se lee como una ficha con etiquetas. */
+@media (max-width: 767px) {
+  .panel-consulta thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .panel-consulta tbody,
+  .panel-consulta table,
+  .panel-consulta tr {
+    display: block;
+  }
+
+  .panel-consulta tr {
+    margin-bottom: 1rem;
+    border: 1px solid #eadbd3;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .panel-consulta td {
+    display: grid;
+    grid-template-columns: 35% minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .panel-consulta td::before {
+    content: attr(data-label);
+    font-weight: 600;
+  }
+
+  .panel-consulta .boton-panel,
+  .panel-consulta .indicador {
+    justify-self: start;
+  }
+}
