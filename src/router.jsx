@@ -125,6 +125,11 @@ function Router({
 }) {
   return (
     <div className="estructura-aplicacion">
+      {/* Permite saltar el menú al navegar con teclado. */}
+      <a className="visually-hidden-focusable salto-contenido" href="#contenido">
+        Saltar al contenido principal
+      </a>
+
       {/* Menú público o administrativo. */}
       <MenuActual
         abrirCarrito={abrirCarrito}
@@ -133,7 +138,7 @@ function Router({
         onCerrarSesion={onCerrarSesion}
       />
 
-      <main className="contenido-principal">
+      <main id="contenido" className="contenido-principal" tabIndex={-1}>
         <Routes>
           {/* Páginas públicas. */}
           <Route

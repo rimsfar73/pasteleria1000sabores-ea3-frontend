@@ -32,7 +32,7 @@ function Productos({ productos, agregarAlCarrito }) {
   );
 
   return (
-    <main className="pagina-productos">
+    <section className="pagina-productos">
       <div className="productos-contenedor">
         <div className="productos-encabezado">
           <h1>Catálogo de productos</h1>
@@ -48,7 +48,7 @@ function Productos({ productos, agregarAlCarrito }) {
 
       {/* Entrega la lista filtrada y la función del carrito a Catalogo. */}
       <Catalogo productos={listaFiltrada} agregarAlCarrito={agregarAlCarrito} />
-    </main>
+    </section>
   );
 }
 
