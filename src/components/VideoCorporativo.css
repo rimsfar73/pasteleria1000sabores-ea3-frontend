@@ -1,0 +1,22 @@
+/* Centramos el video entre la historia y los principios de la pastelería. */
+.video-corporativo {
+  max-width: 880px;
+  margin: 0 auto 56px;
+  text-align: center;
+}
+
+/* Conservamos la proporción original sin recortar la imagen en celulares. */
+.video-corporativo video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 16px;
+  background: #3d2920;
+}
+
+/* El foco queda visible al llegar al reproductor con Tab. */
+.video-corporativo video:focus-visible {
+  outline: 3px solid #854a37;
+  outline-offset: 4px;
+}

@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 
+import VideoCorporativo from "../components/VideoCorporativo";
+
 // Estilos exclusivos de esta página.
 import "./Nosotros.css";
 
@@ -41,6 +43,8 @@ function Nosotros() {
           <figcaption>Nuestra pasión es compartir</figcaption>
         </figure>
       </section>
+
+      <VideoCorporativo />
 
       {/* Presenta el propósito y los principios del negocio. */}
       <section className="nosotros-principios">
