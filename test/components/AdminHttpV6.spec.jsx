@@ -96,15 +96,43 @@ describe("EA3 V6 · operaciones HTTP de administración y contacto",()=>{
    expect(JSON.parse(alta.data).stock).toBe(10);
    expect(actualizar).toHaveBeenCalled();
  });
- it("edición producto comunica cambios con PUT",async()=>{
-   responder=c=>respuesta(c,c.url==='/categorias'?['Tortas Cuadradas']:{});
-   const actualizar=jasmine.createSpy('actualizar').and.resolveTo();
-   await e.montar(<EditarProducto productos={[producto]} actualizarProductos={actualizar}/>,
-     {ruta:'/admin/producto/TC001/editar',patron:'/admin/producto/:codigo/editar'});
-   await e.enviar(e.nodo.querySelector('form'));
-   expect(peticiones.some(c=>c.url==='/productos/TC001'&&c.method==='put')).toBeTrue();
-   expect(actualizar).toHaveBeenCalled();
- });
+  // Después de editar, el formulario vuelve al listado de productos.
+  it("edita con PUT y vuelve al listado de productos", async () => {
+    responder = peticion => {
+      const datos = peticion.url === "/categorias" ? ["Tortas Cuadradas"] : {};
+      return respuesta(peticion, datos);
+    };
+
+    const actualizar = jasmine.createSpy("actualizar").and.resolveTo();
+
+    await e.montar(
+      <EditarProducto
+        productos={[producto]}
+        actualizarProductos={actualizar}
+      />,
+      {
+        ruta: "/admin/producto/TC001/editar",
+        patron: "/admin/producto/:codigo/editar",
+        adicionales: [
+          {
+            path: "/admin/productos",
+            element: <h1>Listado de productos</h1>,
+          },
+        ],
+      }
+    );
+
+    await e.enviar(e.nodo.querySelector("form"));
+
+    // Verificamos la petición, la actualización y el destino final.
+    const cambios = peticiones.filter(peticion =>
+      peticion.url === "/productos/TC001" && peticion.method === "put"
+    );
+
+    expect(cambios.length).toBe(1);
+    expect(actualizar).toHaveBeenCalledTimes(1);
+    expect(e.nodo.querySelector("h1").textContent).toBe("Listado de productos");
+  });
 
   // La validación local evita una petición innecesaria.
   it("rechaza una categoría formada por espacios", async () => {
