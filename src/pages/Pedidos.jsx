@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api, mensajeError } from "../services/api";
 import { formatoPrecio } from "../utils/formatoPrecio";
+import Comprobante from "../components/Comprobante";
 import "../components/PanelVendedor.css";
 
 // Conservamos el identificador completo en la ruta y en el detalle.
@@ -12,6 +13,38 @@ function EstadoPedido({ estado }) {
 
 // Los importes provienen del servidor para evitar diferencias de redondeo.
 function DetallePedido({ pedido, base }) {
+  const [mostrarComprobante, setMostrarComprobante] = useState(false);
+
+  // Evitamos imprimir importes incompletos como si fueran cero.
+  const importes = [
+    pedido.subtotal,
+    pedido.descuento,
+    pedido.totalNeto,
+    pedido.totalIva,
+    pedido.total,
+  ];
+
+  const disponible =
+    pedido.estado === "CONFIRMADO" &&
+    importes.every(Number.isFinite) &&
+    Array.isArray(pedido.items) &&
+    pedido.items.length > 0 &&
+    pedido.items.every(item =>
+      Number.isFinite(item.precio) &&
+      Number.isFinite(item.cantidad) &&
+      Number.isFinite(item.subtotal)
+    );
+
+  // La vista utiliza el mismo pedido autorizado por el servidor.
+  if (mostrarComprobante && disponible) {
+    return (
+      <Comprobante
+        pedido={pedido}
+        volver={() => setMostrarComprobante(false)}
+      />
+    );
+  }
+
   const calle = [pedido.direccion, pedido.numero].filter(Boolean).join(" ");
   const direccion = [calle, pedido.comuna, pedido.region].filter(Boolean).join(", ");
 
@@ -57,7 +90,22 @@ function DetallePedido({ pedido, base }) {
         </div>
       </div>
 
-      <Link className="boton-panel" to={base}>Volver a pedidos</Link>
+      {/* Solo los pedidos confirmados y completos permiten imprimir. */}
+      <div className="d-flex flex-wrap gap-3">
+        <Link className="boton-panel" to={base}>
+          Volver a pedidos
+        </Link>
+
+        {disponible && (
+          <button
+            type="button"
+            className="boton-panel"
+            onClick={() => setMostrarComprobante(true)}
+          >
+            Ver comprobante
+          </button>
+        )}
+      </div>
     </section>
   );
 }
