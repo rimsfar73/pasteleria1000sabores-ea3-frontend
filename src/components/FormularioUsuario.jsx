@@ -108,6 +108,7 @@ export default function FormularioUsuario({
   // Cada control queda vinculado al texto de su error.
   function control(nombre) {
     return {
+      id: "usuario-" + nombre,
       name: nombre,
       value: datos[nombre],
       onChange: cambiar,
@@ -193,7 +194,11 @@ export default function FormularioUsuario({
 
       <label>
         Región
-        <select {...control("region")} required>
+        <select
+          {...control("region")}
+          autoComplete="address-level1"
+          required
+        >
           <option value="">Selecciona una región</option>
           {Object.keys(regionesComunas).map(region => (
             <option key={region}>{region}</option>
@@ -204,7 +209,11 @@ export default function FormularioUsuario({
 
       <label>
         Comuna
-        <select {...control("comuna")} required>
+        <select
+          {...control("comuna")}
+          autoComplete="address-level2"
+          required
+        >
           <option value="">Selecciona una comuna</option>
           {comunasDeRegion(datos.region).map(comuna => (
             <option key={comuna}>{comuna}</option>
