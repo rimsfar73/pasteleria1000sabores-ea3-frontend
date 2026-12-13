@@ -26,6 +26,52 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
   const estado = () => e.nodo.querySelector('[role="status"]');
   const enviarFormulario = () => e.enviar(formulario());
 
+  // Las pruebas de respuesta del servidor necesitan un alta válida.
+  async function completarAlta() {
+    for (const nombre of ["run", "nombre", "apellidos", "correo", "direccion", "region", "comuna"]) {
+      await e.escribir(campo(nombre), e.usuario[nombre]);
+    }
+    await e.escribir(campo("clave"), "Clave123");
+    await e.escribir(campo("confirmacion"), "Clave123");
+  }
+
+  it("marca los campos vacíos antes de confirmar o enviar un alta", async () => {
+    const enviar = jasmine.createSpy("enviar");
+    const confirmar = spyOn(window, "confirm");
+    await e.montar(<FormularioUsuario administrador enviar={enviar} />);
+    await enviarFormulario();
+    expect(confirmar).not.toHaveBeenCalled();
+    expect(enviar).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(campo("run"));
+    expect(campo("confirmacion").getAttribute("aria-invalid")).toBe("true");
+    expect(e.nodo.querySelector("#error-confirmacion").textContent).toBe("Confirma tu contraseña.");
+    expect(e.nodo.querySelector(".usuario-ayuda")).toBeNull();
+    await e.escribir(campo("clave"), "Clave123");
+    expect(e.nodo.querySelector(".usuario-ayuda")).not.toBeNull();
+    expect(campo("confirmacion").getAttribute("aria-invalid")).toBe("true");
+    expect(campo("run").getAttribute("aria-describedby")).toBe("error-run");
+    await e.escribir(campo("run"), e.usuario.run);
+    expect(campo("run").getAttribute("aria-invalid")).toBe("false");
+    expect(campo("nombre").getAttribute("aria-invalid")).toBe("true");
+  });
+
+  it("impide confirmar una contraseña sin ingresar la nueva en perfil", async () => {
+    const enviar = jasmine.createSpy("enviar");
+    await e.montar(<FormularioUsuario inicial={e.usuario} editar bloquearRun enviar={enviar} />);
+    await e.escribir(campo("confirmacion"), "Clave123");
+    await enviarFormulario();
+    expect(enviar).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(campo("confirmacion"));
+  });
+
+  it("permite conservar el correo interno al editar la cuenta existente", async () => {
+    const inicial = { ...e.usuario, correo: "admin@pasteleria.cl" };
+    const enviar = jasmine.createSpy("enviar").and.resolveTo({ ok: true });
+    await e.montar(<FormularioUsuario inicial={inicial} editar administrador bloquearRun enviar={enviar} />);
+    await enviarFormulario();
+    expect(enviar).toHaveBeenCalledTimes(1);
+  });
+
   it("presenta todos los errores de campos y los elimina al guardar correctamente", async () => {
     const errores = {
       run: "RUN inválido", nombre: "Nombre requerido", apellidos: "Apellidos requeridos",
@@ -37,6 +83,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
       Promise.resolve({ ok: true }),
     );
     await e.montar(<FormularioUsuario enviar={enviar} />);
+    await completarAlta();
     await enviarFormulario();
     for (const [nombre, mensaje] of Object.entries(errores)) {
       expect(campo(nombre).closest("label").querySelector("small")?.textContent).toBe(mensaje);
@@ -53,6 +100,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
   it("usa un mensaje alternativo cuando el servicio no devuelve detalle de errores", async () => {
     const enviar = jasmine.createSpy("enviar").and.resolveTo({ ok: false });
     await e.montar(<FormularioUsuario enviar={enviar} />);
+    await completarAlta();
     await enviarFormulario();
     expect(estado().textContent).toBe("Revisa los campos indicados.");
     expect(estado().classList.contains("usuario-error")).toBeTrue();
@@ -84,6 +132,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     const confirmar = spyOn(window, "confirm").and.returnValue(false);
     const enviar = jasmine.createSpy("enviar").and.resolveTo({ ok: true });
     await e.montar(<FormularioUsuario administrador enviar={enviar} />);
+    await completarAlta();
     await enviarFormulario();
     expect(confirmar).toHaveBeenCalledTimes(1);
     expect(enviar).not.toHaveBeenCalled();
@@ -97,6 +146,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     await e.escribir(campo("rol"), "vendedor");
     expect(campo("clave").required).toBeTrue();
     expect(campo("confirmacion").required).toBeTrue();
+    await completarAlta();
     await enviarFormulario();
     expect(confirmar).toHaveBeenCalledTimes(1);
     expect(enviar).toHaveBeenCalledOnceWith(jasmine.objectContaining({ rol: "vendedor", run: e.usuario.run }));
@@ -123,6 +173,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     const enviar = jasmine.createSpy("enviar").and.returnValue(pendiente);
     await e.montar(<FormularioUsuario enviar={enviar} />);
     try {
+      await completarAlta();
       await enviarFormulario();
       expect(boton().disabled).toBeTrue();
       await enviarFormulario();
@@ -138,6 +189,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     const crear = jasmine.createSpy("crear").and.resolveTo({ ok: true });
     await e.montar(<Registro />, { ruta: "/registro", contexto: { crear },
       adicionales: [{ path: "/login", element: <DestinoLogin /> }] });
+    await completarAlta();
     await enviarFormulario();
     expect(crear).toHaveBeenCalledOnceWith(jasmine.objectContaining({ rol: "cliente" }));
     expect(e.nodo.textContent).toContain("Registro realizado. Inicia sesión.");
@@ -148,6 +200,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     const crear = jasmine.createSpy("crear").and.resolveTo({ ok: false, mensaje: "Correo duplicado", errores: { correo: "Ya registrado" } });
     await e.montar(<Registro />, { ruta: "/registro", contexto: { crear },
       adicionales: [{ path: "/login", element: <DestinoLogin /> }] });
+    await completarAlta();
     await enviarFormulario();
     expect(crear).toHaveBeenCalledTimes(1);
     expect(formulario()).not.toBeNull();
@@ -161,6 +214,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     await e.montar(<NuevoUsuario />, { ruta: "/admin/usuario/nuevo", contexto: { crear },
       adicionales: [{ path: "/admin/usuarios", element: <DestinoUsuarios /> }] });
     await e.escribir(campo("rol"), "vendedor");
+    await completarAlta();
     await enviarFormulario();
     expect(crear).toHaveBeenCalledOnceWith(jasmine.objectContaining({ rol: "vendedor" }), { desdeAdmin: true });
     expect(e.nodo.textContent).toContain("Listado de usuarios autorizado");
@@ -171,6 +225,7 @@ describe("ETF K22 · formulario de usuario y navegación de cuentas", () => {
     const crear = jasmine.createSpy("crear").and.resolveTo({ ok: false, mensaje: "RUN duplicado" });
     await e.montar(<NuevoUsuario />, { ruta: "/admin/usuario/nuevo", contexto: { crear },
       adicionales: [{ path: "/admin/usuarios", element: <DestinoUsuarios /> }] });
+    await completarAlta();
     await enviarFormulario();
     expect(crear).toHaveBeenCalledTimes(1);
     expect(formulario()).not.toBeNull();

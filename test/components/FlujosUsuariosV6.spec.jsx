@@ -75,7 +75,7 @@ describe("EA3 V6 · autenticación, registro y perfil (regresión EA2)", () => {
     expect(e.nodo.querySelector('input[name="clave"]').required).toBeFalse();
   });
   it("formulario muestra errores del servidor al fallar guardado", async () => {
-    await e.montar(<FormularioUsuario enviar={async () => ({ ok: false, mensaje: 'Datos incorrectos', errores: { correo: 'Correo en uso' } })} />);
+    await e.montar(<FormularioUsuario inicial={e.usuario} editar bloquearRun enviar={async () => ({ ok: false, mensaje: 'Datos incorrectos', errores: { correo: 'Correo en uso' } })} />);
     await e.enviar(e.nodo.querySelector('form'));
     expect(e.nodo.textContent).toContain('Correo en uso');
     expect(e.nodo.textContent).toContain('Datos incorrectos');
