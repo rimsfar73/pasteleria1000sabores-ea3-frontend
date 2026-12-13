@@ -140,7 +140,9 @@ export default function FormularioProducto({ titulo, inicial = VACIO, productos,
           ].map(([nombre, etiqueta]) => (
             <label className="opcion-producto" key={nombre}>
               <input name={nombre} type="checkbox" checked={Boolean(formulario[nombre])} onChange={cambiar} />
-              <span><strong>{etiqueta}</strong><small>Atributo alimentario del producto (Taller BD)</small></span>
+              <span>
+                <strong>{etiqueta}</strong>
+              </span>
             </label>
           ))}
         </fieldset>

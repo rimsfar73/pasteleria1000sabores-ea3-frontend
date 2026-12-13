@@ -123,13 +123,39 @@ export default function Checkout({ sesion = {}, carrito = [], codigoCupon = "",
           <TelefonoChile
             alCambiar={valor => actualizarCampo("telefono", valor)}
           />
-          <Row><Col md={8}><Form.Group className="mb-3" controlId="checkout-direccion">
-            <Form.Label>Dirección</Form.Label>
-            <Form.Control name="direccion" value={datos.direccion} onChange={cambiar} maxLength={255} required />
-          </Form.Group></Col><Col md={4}><Form.Group className="mb-3" controlId="checkout-numero">
-            <Form.Label>Número</Form.Label>
-            <Form.Control name="numero" value={datos.numero} onChange={cambiar} maxLength={20} required />
-          </Form.Group></Col></Row>
+          {/* Evitamos cotizar con una dirección o un número de solo espacios. */}
+          <Row>
+            <Col md={8}>
+              <Form.Group className="mb-3" controlId="checkout-direccion">
+                <Form.Label>Dirección</Form.Label>
+                <Form.Control
+                  name="direccion"
+                  value={datos.direccion}
+                  onChange={cambiar}
+                  autoComplete="address-line1"
+                  maxLength={255}
+                  pattern=".*\S.*"
+                  title="Ingresa la calle o avenida."
+                  required
+                />
+              </Form.Group>
+            </Col>
+
+            <Col md={4}>
+              <Form.Group className="mb-3" controlId="checkout-numero">
+                <Form.Label>Número</Form.Label>
+                <Form.Control
+                  name="numero"
+                  value={datos.numero}
+                  onChange={cambiar}
+                  maxLength={20}
+                  pattern=".*\S.*"
+                  title="Ingresa el número de la dirección."
+                  required
+                />
+              </Form.Group>
+            </Col>
+          </Row>
           <Row><Col md={6}><Form.Group className="mb-3" controlId="checkout-region">
             <Form.Label>Región</Form.Label>
             <Form.Select name="region" value={datos.region} onChange={cambiar} required>

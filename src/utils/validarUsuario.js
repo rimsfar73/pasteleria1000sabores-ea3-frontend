@@ -36,7 +36,12 @@ export function validarUsuario(datos, usuarios = [], originalId = null, { exigir
   else if (usuarios.some(u => u.correo?.toLowerCase() === correo && u.id !== originalId)) errores.correo = "El correo ya está registrado.";
   if ((exigirClave || clave) && !/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8,10}$/.test(clave))
     errores.clave = "La contraseña debe tener entre 8 y 10 caracteres, con letras y números obligatorios.";
-  if ((exigirClave || clave) && confirmacion !== clave) errores.confirmacion = "La confirmación debe coincidir con la contraseña.";
+  // En el perfil se pueden dejar ambas contraseñas vacías.
+  if ((exigirClave || clave) && !confirmacion) {
+    errores.confirmacion = "Confirma tu contraseña.";
+  } else if (clave && confirmacion !== clave) {
+    errores.confirmacion = "La confirmación debe coincidir con la contraseña.";
+  }
   if (!direccion || direccion.length > 300) errores.direccion = "La dirección es obligatoria y admite hasta 300 caracteres.";
   if (!regionesComunas[normalizarRegion(region)]) errores.region = "Selecciona una región válida.";
   if (!comunasDeRegion(region).includes(comuna)) errores.comuna = "Selecciona una comuna de la región.";

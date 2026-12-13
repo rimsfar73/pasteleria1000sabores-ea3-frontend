@@ -112,8 +112,15 @@ export default function TelefonoChile({ alCambiar }) {
               required
               placeholder={cantidad + " dígitos"}
               aria-describedby="ayuda-telefono"
+              aria-invalid={Boolean(error)}
               isInvalid={Boolean(error)}
               onChange={evento => actualizar(evento.target.value)}
+              // Avisamos al salir del campo si faltan dígitos.
+              onBlur={() => {
+                if (numero && !error && numero.length < cantidad) {
+                  setError("Ingresa " + cantidad + " dígitos después del prefijo.");
+                }
+              }}
               onInvalid={evento => {
                 evento.preventDefault();
                 evento.target.focus();

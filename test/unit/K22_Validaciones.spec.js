@@ -20,7 +20,7 @@ describe("ETF K22.5 - Validaciones y casos limite", () => {
     const r = validarUsuario({});
     expect(r.valido).toBeFalse();
     expect(Object.keys(r.errores).sort()).toEqual([
-      "apellidos", "clave", "comuna", "correo",
+      "apellidos", "clave", "comuna", "confirmacion", "correo",
       "direccion", "nombre", "region", "run",
     ]);
     expect(r.usuario).toEqual({

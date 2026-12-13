@@ -1,46 +1,240 @@
 import { useState } from "react";
-import { regionesComunas, comunasDeRegion, normalizarRegion } from "../data/regionesComunas";
+import { comunasDeRegion, normalizarRegion, regionesComunas } from "../data/regionesComunas";
+import { validarUsuario } from "../utils/validarUsuario";
 import "../pages/UsuarioFormulario.css";
 
-export default function FormularioUsuario({ inicial = {}, enviar, editar = false, administrador = false, bloquearRun = false }) {
-  const [datos, setDatos] = useState({ run: inicial.run ?? "", nombre: inicial.nombre ?? "", apellidos: inicial.apellidos ?? "", direccion: inicial.direccion ?? "", correo: inicial.correo ?? "", clave: "", confirmacion: "", region: inicial.region ?? "", comuna: inicial.comuna ?? "", rol: inicial.rol ?? "cliente" });
+// Registro, perfil y administración comparten los mismos campos.
+export default function FormularioUsuario({
+  inicial = {},
+  enviar,
+  editar = false,
+  administrador = false,
+  bloquearRun = false,
+}) {
+  const [datos, setDatos] = useState({
+    run: inicial.run ?? "",
+    nombre: inicial.nombre ?? "",
+    apellidos: inicial.apellidos ?? "",
+    correo: inicial.correo ?? "",
+    clave: "",
+    confirmacion: "",
+    direccion: inicial.direccion ?? "",
+    region: normalizarRegion(inicial.region ?? ""),
+    comuna: inicial.comuna ?? "",
+    rol: inicial.rol ?? "cliente",
+  });
   const [ocupado, setOcupado] = useState(false);
   const [errores, setErrores] = useState({});
   const [mensaje, setMensaje] = useState("");
-  const [operacionExitosa, setOperacionExitosa] = useState(false);
-  function cambiar(e) { const { name, value } = e.target; setDatos(d => ({ ...d, [name]: value, ...(name === "region" ? { comuna: "" } : {}) })); }
-  async function submit(e) {
-    e.preventDefault();
+  const [exito, setExito] = useState(false);
+
+  // Limpiamos solo el error del dato corregido y los campos que dependen de él.
+  function cambiar(evento) {
+    const { name, value } = evento.target;
+    const nuevosDatos = { ...datos, [name]: value };
+    const pendientes = { ...errores };
+    delete pendientes[name];
+
+    if (name === "region") {
+      nuevosDatos.comuna = "";
+      delete pendientes.comuna;
+    }
+    if (name === "clave" && (datos.confirmacion || editar)) {
+      delete pendientes.confirmacion;
+    }
+
+    setDatos(nuevosDatos);
+    setErrores(pendientes);
+    setMensaje("");
+  }
+
+  // Respetamos el orden visual y omitimos el RUN si está bloqueado.
+  function mostrarErrores(formulario, campos, aviso) {
+    setExito(false);
+    setErrores(campos);
+    setMensaje(aviso ?? "Revisa los campos indicados.");
+
+    const primero = Array.from(formulario.elements).find(
+      campo => campos[campo.name] && !campo.readOnly
+    );
+    primero?.focus();
+  }
+
+  async function guardar(evento) {
+    evento.preventDefault();
     if (ocupado) return;
-    // Confirmación solo al crear desde administración. Las reglas del servidor prevalecen.
-    if (administrador && !editar && !window.confirm("Revisa bien los datos. ¿Confirmas el registro del usuario?")) return;
+    const formulario = evento.currentTarget;
+
+    // El servidor comprueba duplicados y permisos al guardar.
+    const revision = validarUsuario(datos, [], inicial.id, { exigirClave: !editar });
+    const campos = revision.errores;
+
+    // El backend permite conservar el RUN y el correo interno de cuentas existentes.
+    if (editar && bloquearRun) delete campos.run;
+    if (editar && datos.correo === inicial.correo && datos.correo.endsWith("@pasteleria.cl")) {
+      delete campos.correo;
+    }
+    if (editar && !datos.clave && datos.confirmacion) {
+      campos.confirmacion = "Ingresa la nueva contraseña o deja ambos campos vacíos.";
+    }
+
+    if (Object.keys(campos).length > 0) {
+      mostrarErrores(formulario, campos);
+      return;
+    }
+
+    if (administrador && !editar) {
+      const confirmar = window.confirm("Revisa bien los datos. ¿Confirmas el registro del usuario?");
+      if (!confirmar) return;
+    }
+
+    // Conservamos los datos escritos cuando la API rechaza el envío.
     setOcupado(true);
     try {
-      const resultado = await enviar(datos);
-      setOperacionExitosa(Boolean(resultado.ok));
+      const resultado = await enviar({ ...datos, ...revision.usuario });
       if (!resultado.ok) {
-        setErrores(resultado.errores ?? {});
-        setMensaje(resultado.mensaje ?? "Revisa los campos indicados.");
-      } else {
-        setErrores({});
-        setMensaje("Operación realizada correctamente.");
+        mostrarErrores(formulario, resultado.errores ?? {}, resultado.mensaje);
+        return;
       }
+
+      setExito(true);
+      setErrores({});
+      setMensaje("Operación realizada correctamente.");
     } finally {
       setOcupado(false);
     }
   }
-  return <form className="usuario-form" onSubmit={submit} noValidate>
-    <label>RUN (sin puntos ni guion)<input name="run" value={datos.run} onChange={cambiar} readOnly={bloquearRun} maxLength={9} required />{errores.run && <small className="usuario-error">{errores.run}</small>}</label>
-    <label>Nombre<input name="nombre" autoComplete="given-name" value={datos.nombre} onChange={cambiar} maxLength={50} required />{errores.nombre && <small className="usuario-error">{errores.nombre}</small>}</label>
-    <label>Apellidos<input name="apellidos" autoComplete="family-name" value={datos.apellidos} onChange={cambiar} maxLength={100} required />{errores.apellidos && <small className="usuario-error">{errores.apellidos}</small>}</label>
-    <label>Correo electrónico<input name="correo" type="email" autoComplete="email" value={datos.correo} onChange={cambiar} maxLength={100} required />{errores.correo && <small className="usuario-error">{errores.correo}</small>}</label>
-    {!(administrador && editar) && <label>Contraseña {editar && "(dejar vacía para conservar)"}<input name="clave" type="password" autoComplete="new-password" value={datos.clave} onChange={cambiar} required={!editar} />{errores.clave && <small className="usuario-error">{errores.clave}</small>}</label>}
-    {!(administrador && editar) && <label>Confirmar contraseña<input name="confirmacion" type="password" autoComplete="new-password" value={datos.confirmacion} onChange={cambiar} required={!editar} />{errores.confirmacion && <small className="usuario-error">{errores.confirmacion}</small>}</label>}
-    <label>Dirección<input name="direccion" value={datos.direccion} onChange={cambiar} maxLength={300} required />{errores.direccion && <small className="usuario-error">{errores.direccion}</small>}</label>
-    <label>Región<select name="region" value={normalizarRegion(datos.region)} onChange={cambiar} required><option value="">Selecciona una región</option>{Object.keys(regionesComunas).map(r => <option key={r} value={r}>{r}</option>)}</select>{errores.region && <small className="usuario-error">{errores.region}</small>}</label>
-    <label>Comuna<select name="comuna" value={datos.comuna} onChange={cambiar} required><option value="">Selecciona una comuna</option>{comunasDeRegion(datos.region).map(c => <option key={c} value={c}>{c}</option>)}</select>{errores.comuna && <small className="usuario-error">{errores.comuna}</small>}</label>
-    {administrador && <label>Rol<select name="rol" value={datos.rol} onChange={cambiar}><option value="cliente">Cliente</option><option value="admin">Administrador</option><option value="vendedor">Vendedor</option></select></label>}
-    {mensaje && <p role="status" className={operacionExitosa ? "usuario-exito" : "usuario-error"}>{mensaje}</p>}
-    <button type="submit" disabled={ocupado}>{editar ? "Guardar cambios" : "Registrar usuario"}</button>
-  </form>;
+
+  // Cada control queda vinculado al texto de su error.
+  function control(nombre) {
+    return {
+      name: nombre,
+      value: datos[nombre],
+      onChange: cambiar,
+      "aria-invalid": Boolean(errores[nombre]),
+      "aria-describedby": errores[nombre] ? "error-" + nombre : undefined,
+    };
+  }
+
+  function error(nombre) {
+    return errores[nombre] && (
+      <small className="usuario-error" id={"error-" + nombre}>
+        {errores[nombre]}
+      </small>
+    );
+  }
+
+  return (
+    <form className="usuario-form" onSubmit={guardar} noValidate>
+      {/* Identificación y contacto */}
+      <label>
+        RUN (sin puntos ni guion)
+        <input {...control("run")} readOnly={bloquearRun} maxLength={9} required />
+        {error("run")}
+      </label>
+
+      <label>
+        Nombre
+        <input {...control("nombre")} autoComplete="given-name" maxLength={50} required />
+        {error("nombre")}
+      </label>
+
+      <label>
+        Apellidos
+        <input {...control("apellidos")} autoComplete="family-name" maxLength={100} required />
+        {error("apellidos")}
+      </label>
+
+      <label>
+        Correo electrónico
+        <input {...control("correo")} type="email" autoComplete="email" maxLength={100} required />
+        {error("correo")}
+      </label>
+
+      {/* El administrador no modifica contraseñas de otras cuentas. */}
+      {!(administrador && editar) && (
+        <>
+          <label>
+            Contraseña {editar && "(dejar vacía para conservar)"}
+            <input
+              {...control("clave")}
+              type="password"
+              autoComplete="new-password"
+              required={!editar}
+            />
+            {error("clave")}
+            {/* Evitamos repetir la regla cuando ya se muestra el error. */}
+            {!errores.clave && (
+              <span className="usuario-ayuda">
+                Usa de 8 a 10 caracteres, solo letras y números. Incluye ambos.
+              </span>
+            )}
+          </label>
+
+          <label>
+            Confirmar contraseña
+            <input
+              {...control("confirmacion")}
+              type="password"
+              autoComplete="new-password"
+              required={!editar}
+            />
+            {error("confirmacion")}
+          </label>
+        </>
+      )}
+
+      {/* La lista de comunas depende de la región seleccionada. */}
+      <label>
+        Dirección
+        <input {...control("direccion")} autoComplete="street-address" maxLength={300} required />
+        {error("direccion")}
+      </label>
+
+      <label>
+        Región
+        <select {...control("region")} required>
+          <option value="">Selecciona una región</option>
+          {Object.keys(regionesComunas).map(region => (
+            <option key={region}>{region}</option>
+          ))}
+        </select>
+        {error("region")}
+      </label>
+
+      <label>
+        Comuna
+        <select {...control("comuna")} required>
+          <option value="">Selecciona una comuna</option>
+          {comunasDeRegion(datos.region).map(comuna => (
+            <option key={comuna}>{comuna}</option>
+          ))}
+        </select>
+        {error("comuna")}
+      </label>
+
+      {/* Solo el administrador puede elegir el rol. */}
+      {administrador && (
+        <label>
+          Rol
+          <select {...control("rol")}>
+            <option value="cliente">Cliente</option>
+            <option value="admin">Administrador</option>
+            <option value="vendedor">Vendedor</option>
+          </select>
+          {error("rol")}
+        </label>
+      )}
+
+      {/* Resultado del guardado */}
+      {mensaje && (
+        <p role="status" className={exito ? "usuario-exito" : "usuario-error"}>
+          {mensaje}
+        </p>
+      )}
+      <button type="submit" disabled={ocupado}>
+        {editar ? "Guardar cambios" : "Registrar usuario"}
+      </button>
+    </form>
+  );
 }
