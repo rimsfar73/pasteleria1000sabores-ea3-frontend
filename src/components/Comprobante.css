@@ -1,0 +1,162 @@
+/* Hoja de compra centrada con los colores de la pastelería. */
+.comprobante {
+  max-width: 48rem;
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  background: white;
+  color: #442820;
+  border: 1px solid #eadbd3;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+
+.comprobante p {
+  margin: 0.25rem 0;
+  font-size: 1rem;
+}
+
+.comprobante .comprobante-marca {
+  font-family: Pacifico, cursive;
+  font-size: 1.55rem;
+  color: #844b35;
+}
+
+.comprobante h1 {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  margin: 0.75rem 0;
+}
+
+.comprobante h2 {
+  font-size: 1.15rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eadbd3;
+}
+
+/* Acciones de pantalla y retorno al detalle. */
+.comprobante-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.comprobante-acciones button {
+  padding: 0.65rem 1rem;
+  background: #844b35;
+  color: white;
+  border: 1px solid #844b35;
+  border-radius: 8px;
+}
+
+.comprobante-acciones button:first-child {
+  background: white;
+  color: #844b35;
+}
+
+.comprobante-acciones button:hover {
+  background: #603424;
+  color: white;
+}
+
+/* Los importes se alinean a la derecha para facilitar la lectura. */
+.comprobante table {
+  width: 100%;
+  margin: 1.5rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.comprobante th,
+.comprobante td {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid #eadbd3;
+  text-align: right;
+}
+
+.comprobante th:first-child {
+  text-align: left;
+}
+
+.comprobante thead {
+  background: #fff3e5;
+}
+
+.comprobante dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  max-width: 22rem;
+  margin-left: auto;
+  row-gap: 0.4rem;
+}
+
+.comprobante dd {
+  text-align: right;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.comprobante dt:last-of-type,
+.comprobante dd:last-of-type {
+  border-top: 1px solid #844b35;
+  padding-top: 0.6rem;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.comprobante .comprobante-aviso {
+  text-align: center;
+  color: #704333;
+  padding-top: 1rem;
+  border-top: 1px dashed #baa397;
+}
+
+/* En celular el nombre ocupa una línea antes de los tres valores. */
+@media screen and (max-width: 36rem) {
+  .comprobante-acciones button {
+    width: 100%;
+  }
+
+  .comprobante table,
+  .comprobante tbody,
+  .comprobante thead {
+    display: block;
+  }
+
+  .comprobante tr {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 1.4fr;
+  }
+
+  .comprobante th:first-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+  }
+
+  .comprobante td,
+  .comprobante th {
+    padding: 0.5rem 0.25rem;
+  }
+}
+
+/* Al imprimir solo queda el comprobante, sin menús ni botones. */
+@media print {
+  body:has(.comprobante) #root > :not(.estructura-aplicacion),
+  .estructura-aplicacion:has(.comprobante) > :not(main),
+  .comprobante-acciones {
+    display: none;
+  }
+
+  .comprobante {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+  }
+
+  .comprobante tr,
+  .comprobante dl,
+  .comprobante-aviso {
+    break-inside: avoid;
+  }
+}
