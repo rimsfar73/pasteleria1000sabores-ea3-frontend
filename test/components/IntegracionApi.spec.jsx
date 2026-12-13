@@ -1,7 +1,13 @@
 import { act, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import { api, establecerToken, renovarSesion, cerrarSesionLocal } from "../../src/services/api";
+import {
+  api,
+  establecerToken,
+  renovarSesion,
+  cerrarSesionLocal,
+  obtenerCsrf,
+} from "../../src/services/api";
 import { ContextoUsuarios } from "../../src/context/contextoUsuarios";
 import { UsuariosProvider } from "../../src/hooks/useUsuarios.jsx";
 import { useUsuarios } from "../../src/hooks/useUsuarios.js";
@@ -29,6 +35,24 @@ describe("Integración EA3 con API simulada", () => {
   expect(estado()?.cargando).toBeFalse();
  }
  async function montar(element,rol="admin",ruta="/"){await act(async()=>{raiz.render(<MemoryRouter initialEntries={[ruta]}><ContextoUsuarios.Provider value={{sesion:{...cliente,rol},usuarios:[cliente],salir:()=>{},errorPersistencia:""}}>{element}</ContextoUsuarios.Provider></MemoryRouter>);});}
+  // Simulamos una respuesta sin token para que el orden de las pruebas
+  // no determine si se comprueba la primera solicitud de protección CSRF.
+  it("solicita el token CSRF faltante antes de guardar un producto", async () => {
+    const adaptador = api.defaults.adapter;
+    api.defaults.adapter = async config => respuesta(config, {});
+    await obtenerCsrf();
+
+    // El adaptador habitual devuelve un token de prueba y registra las llamadas.
+    api.defaults.adapter = adaptador;
+    await api.post("/productos", producto);
+
+    expect(llamadas.map(peticion => peticion.url)).toEqual([
+      "/auth/csrf",
+      "/productos",
+    ]);
+    expect(llamadas[1].headers["X-XSRF-TOKEN"]).toBe("csrf-prueba");
+  });
+
  it("envía JWT y CSRF al modificar datos",async()=>{establecerToken("jwt-prueba");await api.post("/productos",producto);const c=llamadas.find(x=>x.url==="/productos");expect(c.headers.Authorization).toBe("Bearer jwt-prueba");expect(c.headers["X-XSRF-TOKEN"]).toBeTruthy();});
  it("comparte una renovación entre solicitudes simultáneas",async()=>{responder=c=>respuesta(c,{accessToken:"nuevo",usuario:cliente});await Promise.all([renovarSesion(),renovarSesion()]);expect(llamadas.filter(c=>c.url==="/auth/refresh").length).toBe(1);});
  it("renueva una vez al recibir 401 y reintenta la consulta",async()=>{let intentos=0;responder=c=>c.url==="/auth/refresh"?respuesta(c,{accessToken:"nuevo",usuario:cliente}):++intentos===1?fallo(c,401):respuesta(c,[]);await api.get("/pedidos");expect(intentos).toBe(2);expect(llamadas.filter(c=>c.url==="/auth/refresh").length).toBe(1);});

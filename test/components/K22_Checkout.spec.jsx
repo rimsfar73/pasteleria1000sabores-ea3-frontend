@@ -57,12 +57,28 @@ describe("ETF K22.4 · checkout, cotización y recuperación de errores", () => 
     await e.escribir(e.nodo.querySelector("#tipo-telefono"), "fijo");
     expect(botonConfirmar()).toBeUndefined();
     await e.escribir(e.nodo.querySelector("#area-telefono"), "32");
+
+    // checkValidity dispara onInvalid. Esperamos a que React muestre el error.
     await e.escribir(numero, "123");
-    expect(numero.checkValidity()).toBeFalse();
+    await act(async () => {
+      expect(numero.checkValidity()).toBeFalse();
+    });
+
+    const ayuda = e.nodo.querySelector("#ayuda-telefono");
+    expect(ayuda.textContent).toContain("Ingresa 7 dígitos");
+    expect(numero.getAttribute("aria-invalid")).toBe("true");
+
+    // El texto no numérico también debe impedir la cotización.
     await e.escribir(numero, "abc");
-    expect(numero.checkValidity()).toBeFalse();
+    await act(async () => {
+      expect(numero.checkValidity()).toBeFalse();
+    });
+
+    // Al corregir el número se recupera el estado válido.
     await e.escribir(numero, "2345678");
-    expect(numero.checkValidity()).toBeTrue();
+    expect(numero.validity.valid).toBeTrue();
+    expect(numero.getAttribute("aria-invalid")).toBe("false");
+    expect(ayuda.textContent).toContain("Puedes pegar");
     await enviar();
     expect(post.calls.mostRecent().args[1].telefono).toBe("+56322345678");
   });

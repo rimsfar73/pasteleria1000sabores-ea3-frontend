@@ -8,6 +8,17 @@ if (process.platform === "win32" && !process.env.CHROME_BIN && fs.existsSync(edg
   process.env.CHROME_BIN = edgePath;
 }
 
+// Solo las imágenes y los videos usan la carpeta pública del proyecto.
+function recursosLocales(peticion, respuesta, siguiente) {
+  const ruta = peticion.url;
+
+  if (ruta.startsWith("/img/") || ruta.startsWith("/videos/")) {
+    peticion.url = "/base/public" + ruta;
+  }
+
+  siguiente();
+}
+
 module.exports = function (config) {
   config.set({
     // Ejecuta las pruebas escritas con Jasmine.
@@ -34,11 +45,14 @@ module.exports = function (config) {
       },
     ],
 
-    // Conecta las direcciones /img/ con las imágenes del proyecto.
-    proxies: {
-      "/videos/": "/base/public/videos/",
-      "/img/": "/base/public/img/",
-    },
+    // Karma ya sirve estos archivos. Adaptamos la ruta sin otra petición HTTP.
+    plugins: [
+      "karma-*",
+      {
+        "middleware:recursosLocales": ["value", recursosLocales],
+      },
+    ],
+    beforeMiddleware: ["recursosLocales"],
 
     // Conserva el navegador de pruebas configurado por Rimsky.
     browsers: ["EdgeHeadless"],
