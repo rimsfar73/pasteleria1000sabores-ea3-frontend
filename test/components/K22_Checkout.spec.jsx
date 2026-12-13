@@ -205,4 +205,22 @@ describe("ETF K22.4 · checkout, cotización y recuperación de errores", () => 
     expect(compras[0][2].headers["Idempotency-Key"]).not.toBe(compras[1][2].headers["Idempotency-Key"]);
     expect(vaciar).toHaveBeenCalledTimes(1);
   });
+  // Se comprueba la validez nativa que revisa el navegador antes de cotizar.
+  it("detecta espacios en la entrega y avisa si el celular está incompleto", async () => {
+    await e.montar(pantalla());
+    for (const nombre of ["direccion", "numero"]) {
+      await e.escribir(campo(nombre), "   ");
+      expect(campo(nombre).validity.patternMismatch).toBeTrue();
+    }
+    const telefono = campo("telefono");
+    await e.escribir(telefono, "123");
+    await act(async () => {
+      telefono.focus();
+      telefono.blur();
+    });
+    expect(telefono.getAttribute("aria-invalid")).toBe("true");
+    await e.escribir(telefono, "12345678");
+    expect(telefono.getAttribute("aria-invalid")).toBe("false");
+    expect(post).not.toHaveBeenCalled();
+  });
 });
