@@ -121,4 +121,35 @@ describe("EA3 V6 · permisos reales de rutas y regresión de navegación", () =>
     await visita('/ruta-inventada');
     expect(e.nodo.textContent).toContain('Página no encontrada');
   });
+
+  // El menú de administración pertenece al encabezado principal.
+  it("agrupa ambas navegaciones en un encabezado", async () => {
+    await visita("/admin/usuarios", "admin");
+    const cabeceras = e.nodo.querySelectorAll(".estructura-aplicacion > header");
+
+    expect(cabeceras.length).toBe(1);
+    expect(cabeceras[0].querySelectorAll("nav").length).toBe(2);
+    expect(cabeceras[0].querySelector('nav[aria-label="Principal"]')).not.toBeNull();
+  });
+
+  // Los dos formularios identifican los mismos datos de dirección.
+  function revisarDireccion() {
+    const region = e.nodo.querySelector('select[name="region"]');
+    const comuna = e.nodo.querySelector('select[name="comuna"]');
+
+    expect(region.labels.length).toBe(1);
+    expect(comuna.labels.length).toBe(1);
+    expect(region.autocomplete).toBe("address-level1");
+    expect(comuna.autocomplete).toBe("address-level2");
+  }
+
+  it("identifica región y comuna en el registro", async () => {
+    await visita("/registro");
+    revisarDireccion();
+  });
+
+  it("identifica región y comuna en la entrega", async () => {
+    await visita("/checkout", "cliente");
+    revisarDireccion();
+  });
 });

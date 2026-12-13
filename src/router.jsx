@@ -52,16 +52,19 @@ function MenuActual({
   const esAdministracion =
     pathname === "/admin" || pathname.startsWith("/admin/");
 
+  // Los dos menús comparten un único encabezado de página.
   return (
-    <>
+    <header>
       <Encabezado
         abrirCarrito={abrirCarrito}
         cantidadTotal={cantidadTotal}
         sesion={sesion}
         onCerrarSesion={onCerrarSesion}
       />
-      {esAdministracion && ["admin", "vendedor"].includes(sesion?.rol) && <MenuAdmin />}
-    </>
+      {esAdministracion && ["admin", "vendedor"].includes(sesion?.rol) && (
+        <MenuAdmin />
+      )}
+    </header>
   );
 }
 

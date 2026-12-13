@@ -26,7 +26,7 @@ export default function MenuAdmin() {
   }
 
   return (
-    <header className="ea3-menu">
+    <div className="ea3-menu">
       {/* Menú de navegación según el rol del usuario */}
       <nav aria-label={nombreMenu}>
         {/* Productos disponibles para administrador y vendedor */}
@@ -57,6 +57,6 @@ export default function MenuAdmin() {
           </>
         )}
       </nav>
-    </header>
+    </div>
   );
 }

@@ -156,19 +156,50 @@ export default function Checkout({ sesion = {}, carrito = [], codigoCupon = "",
               </Form.Group>
             </Col>
           </Row>
-          <Row><Col md={6}><Form.Group className="mb-3" controlId="checkout-region">
-            <Form.Label>Región</Form.Label>
-            <Form.Select name="region" value={datos.region} onChange={cambiar} required>
-              <option value="">Selecciona una región</option>
-              {Object.keys(regionesComunas).map(r => <option key={r} value={r}>{r}</option>)}
-            </Form.Select>
-          </Form.Group></Col><Col md={6}><Form.Group className="mb-3" controlId="checkout-comuna">
-            <Form.Label>Comuna</Form.Label>
-            <Form.Select name="comuna" value={datos.comuna} onChange={cambiar} disabled={!datos.region} required>
-              <option value="">Selecciona comuna</option>
-              {(regionesComunas[datos.region] || []).map(c => <option key={c}>{c}</option>)}
-            </Form.Select>
-          </Form.Group></Col></Row>
+          {/* La región determina las comunas disponibles para la entrega. */}
+          <Row>
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="checkout-region">
+                <Form.Label>Región</Form.Label>
+                <Form.Select
+                  name="region"
+                  autoComplete="address-level1"
+                  value={datos.region}
+                  onChange={cambiar}
+                  required
+                >
+                  <option value="">Selecciona una región</option>
+                  {Object.keys(regionesComunas).map((region) => (
+                    <option key={region} value={region}>
+                      {region}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+
+            <Col md={6}>
+              <Form.Group className="mb-3" controlId="checkout-comuna">
+                <Form.Label>Comuna</Form.Label>
+                <Form.Select
+                  name="comuna"
+                  autoComplete="address-level2"
+                  value={datos.comuna}
+                  onChange={cambiar}
+                  disabled={!datos.region}
+                  required
+                >
+                  <option value="">Selecciona comuna</option>
+                  {(regionesComunas[datos.region] || []).map((comuna) => (
+                    <option key={comuna} value={comuna}>
+                      {comuna}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
+            </Col>
+          </Row>
+
           <Form.Group className="mb-3" controlId="checkout-observaciones">
             <Form.Label>Observaciones (opcional)</Form.Label>
             <Form.Control as="textarea" rows={3} name="observaciones" value={datos.observaciones}

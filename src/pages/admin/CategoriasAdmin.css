@@ -1,0 +1,103 @@
+/* Panel centrado con espacio alrededor del contenido. */
+.categorias-admin {
+  width: min(54rem, 94%);
+  margin: 2rem auto;
+  padding: clamp(1rem, 4vw, 2.25rem);
+  background: white;
+  border: 1px solid #efe3dc;
+  border-radius: 16px;
+  box-shadow: 0 8px 28px #4924150a;
+}
+
+/* El campo y la acción principal se alinean por abajo. */
+.categorias-formulario {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.categorias-formulario label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.categorias-formulario input {
+  min-width: 0;
+  height: 46px;
+  padding: 0 0.8rem;
+  border: 1px solid #bca9a0;
+  border-radius: 8px;
+  font-weight: 400;
+}
+
+.categorias-formulario button {
+  height: 46px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.categorias-formulario button:hover {
+  background: #603424;
+}
+
+.categorias-admin [role="alert"] {
+  color: #a12828;
+}
+
+/* Una fila por categoría, con la acción siempre a la derecha. */
+.categorias-lista {
+  list-style: none;
+  padding: 0;
+  margin: 2rem 0 0;
+  border: 1px solid #eaded7;
+  border-radius: 12px;
+}
+
+.categorias-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.25rem;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
+
+.categorias-lista li + li {
+  border-top: 1px solid #efe6e1;
+}
+
+/* La acción de eliminar se distingue de la de crear. */
+.categorias-lista button {
+  flex: none;
+  background: white;
+  color: #a12828;
+  border: 1px solid #e5bcb6;
+  border-radius: 8px;
+  min-height: 44px;
+  font-size: 0.9rem;
+}
+
+.categorias-lista button:hover {
+  background: #fff1ee;
+  border-color: #a12828;
+}
+
+/* En celulares el botón de crear ocupa su propia línea. */
+@media (max-width: 36rem) {
+  .categorias-formulario {
+    grid-template-columns: 1fr;
+  }
+
+  .categorias-lista li {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+
+  .categorias-lista button {
+    padding: 0.5rem;
+  }
+}

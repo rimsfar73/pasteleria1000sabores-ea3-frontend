@@ -105,4 +105,14 @@ describe("EA3 V6 · operaciones HTTP de administración y contacto",()=>{
    expect(peticiones.some(c=>c.url==='/productos/TC001'&&c.method==='put')).toBeTrue();
    expect(actualizar).toHaveBeenCalled();
  });
+
+  // La validación local evita una petición innecesaria.
+  it("rechaza una categoría formada por espacios", async () => {
+    await e.montar(<CategoriasAdmin />);
+    await e.escribir(e.nodo.querySelector("input"), "   ");
+    await e.enviar(e.nodo.querySelector("form"));
+
+    expect(e.nodo.querySelector('[role="alert"]').textContent).toContain("Ingresa el nombre");
+    expect(peticiones.some((peticion) => peticion.method === "post")).toBeFalse();
+  });
 });
