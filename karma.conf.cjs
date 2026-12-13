@@ -17,6 +17,14 @@ module.exports = function (config) {
       // Archivo que reúne las pruebas mediante scripts/build-tests.mjs.
       ".karma-tests/bundle.js",
 
+      // Permite cargar la portada y los subtítulos en las pruebas de Nosotros.
+      {
+        pattern: "public/videos/**/*",
+        included: false,
+        served: true,
+        watched: false,
+      },
+
       // Sirve las imágenes sin tratarlas como archivos JavaScript.
       {
         pattern: "public/img/**/*",
@@ -28,6 +36,7 @@ module.exports = function (config) {
 
     // Conecta las direcciones /img/ con las imágenes del proyecto.
     proxies: {
+      "/videos/": "/base/public/videos/",
       "/img/": "/base/public/img/",
     },
 
