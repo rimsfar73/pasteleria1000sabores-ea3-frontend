@@ -37,3 +37,36 @@ describe("K16 · Video de Nosotros", () => {
     expect(pista.getAttribute("src")).toBe("/videos/pasteleria-mil-sabores.vtt");
   });
 });
+
+// Estas pruebas comprueban las rutas públicas que utiliza el navegador.
+// Con HEAD verificamos el archivo sin descargar el video completo.
+describe("K16 · Recursos locales en Karma", () => {
+  it("sirve las imágenes del catálogo", async () => {
+    const imagen = await fetch("/img/tc001.jpg", { method: "HEAD" });
+
+    expect(imagen.status).toBe(200);
+    expect(imagen.headers.get("Content-Type")).toContain("image/jpeg");
+  });
+
+  it("sirve el video y su portada", async () => {
+    const video = await fetch("/videos/pasteleria-mil-sabores.mp4", {
+      method: "HEAD",
+    });
+    const portada = await fetch("/videos/portada-pasteleria.jpg", {
+      method: "HEAD",
+    });
+
+    expect(video.status).toBe(200);
+    expect(video.headers.get("Content-Type")).toContain("video/mp4");
+    expect(portada.status).toBe(200);
+    expect(portada.headers.get("Content-Type")).toContain("image/jpeg");
+  });
+
+  it("entrega subtítulos en formato WebVTT", async () => {
+    const respuesta = await fetch("/videos/pasteleria-mil-sabores.vtt");
+    const texto = await respuesta.text();
+
+    expect(respuesta.status).toBe(200);
+    expect(texto.startsWith("WEBVTT")).toBeTrue();
+  });
+});
