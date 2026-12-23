@@ -23,3 +23,16 @@ p {
   font-size: 18px;
   line-height: 1.6;
 }
+
+/* Accesibilidad: movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  .inicio-boton,
+  .encabezado-enlace,
+  .encabezado-carrito {
+    transition: none;
+  }
+
+  .inicio-boton:hover {
+    transform: none;
+  }
+}
