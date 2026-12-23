@@ -6,7 +6,11 @@ import "./Catalogo.css";
 function Catalogo({ productos, agregarAlCarrito }) {
   // Informa cuando el catálogo o el resultado de los filtros está vacío.
   if (!productos || productos.length === 0) {
-    return <p className="catalogo-vacio">No hay productos para mostrar.</p>;
+    return (
+      <p className="catalogo-vacio" role="status">
+        No hay productos para mostrar.
+      </p>
+    );
   }
 
   return (
