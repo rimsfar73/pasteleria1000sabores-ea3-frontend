@@ -22,7 +22,11 @@ function Inicio({ productos = [], agregarAlCarrito }) {
           </div>
         </div>
         <div className="inicio-hero-visual">
-          <img src="/img/hero-pasteleria.jpeg" alt="Torta artesanal decorada con crema y frutos rojos" />
+          <img
+            src="/img/hero-pasteleria.jpeg"
+            alt="Torta artesanal decorada con crema y frutos rojos"
+            fetchPriority="high"
+          />
           <div className="inicio-sello"><strong>50</strong><span>años creando recuerdos</span></div>
           <span className="inicio-nota">Hecho con cariño</span>
         </div>
@@ -44,7 +48,12 @@ function Inicio({ productos = [], agregarAlCarrito }) {
       {tortaEspecial && (
         <section className="inicio-especial" aria-labelledby="inicio-especial-titulo">
           <div className="inicio-especial-foto">
-            <img src={tortaEspecial.imagen} alt={tortaEspecial.nombre} />
+            <img
+              src={tortaEspecial.imagen}
+              alt={tortaEspecial.nombre}
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div className="inicio-especial-texto">
             <p className="inicio-sobrelinea">Nuestra torta especial</p>
