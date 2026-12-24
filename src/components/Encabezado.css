@@ -122,7 +122,7 @@
 }
 
 /* Menú móvil */
-@media (max-width: 991.98px) {
+@media (max-width: 1199.98px) {
   .encabezado .container {
     margin: 0 12px;
     padding: 14px 18px;
@@ -148,5 +148,36 @@
 
   .encabezado .encabezado-carrito {
     margin: 12px 0 0;
+  }
+}
+
+/* Evita desbordamientos en resoluciones intermedias. */
+.encabezado .encabezado-marca {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+  .encabezado .navbar-nav {
+    gap: 2px;
+  }
+
+  .encabezado .navbar-nav .encabezado-enlace {
+    padding: 8px 9px;
+  }
+
+  .encabezado .encabezado-marca {
+    font-size: 1.4rem;
+  }
+}
+
+@media (max-width: 1199.98px) {
+  .encabezado .encabezado-marca {
+    max-width: calc(100% - 70px);
+  }
+
+  .encabezado .navbar-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 }

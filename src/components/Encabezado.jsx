@@ -17,7 +17,7 @@ function Encabezado({ abrirCarrito, cantidadTotal, sesion = null, onCerrarSesion
     <Navbar
       aria-label="Principal"
       className="encabezado"
-      expand="lg"
+      expand="xl"
       collapseOnSelect
       data-bs-theme="dark"
     >

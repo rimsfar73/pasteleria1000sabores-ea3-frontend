@@ -44,11 +44,11 @@ export default function FormularioProducto({ titulo, inicial = VACIO, productos,
   const campo = (nombre, etiqueta, tipo = "text") => (
     <div className="campo-producto" key={nombre}>
       <label htmlFor={`producto-${nombre}`}>{etiqueta}</label>
-      <input id={`producto-${nombre}`} name={nombre} type={tipo}
+      <input id={`producto-${nombre}`} name={nombre}
+        type={tipo === "number" ? "text" : tipo}
+        inputMode={tipo === "number" ? "numeric" : undefined}
         value={formulario[nombre]} onChange={cambiar}
         readOnly={esEdicion && nombre === "codigo"}
-        min={nombre === "stock" ? 0 : tipo === "number" ? 1 : undefined}
-        step={tipo === "number" ? 1 : undefined}
         aria-invalid={Boolean(errores[nombre])}
         aria-describedby={errores[nombre] ? `error-${nombre}` : undefined} />
       {errores[nombre] && <small className="error-producto" id={`error-${nombre}`}>{errores[nombre]}</small>}
