@@ -141,10 +141,28 @@
 
 /* Al imprimir solo queda el comprobante, sin menús ni botones. */
 @media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
   body:has(.comprobante) #root > :not(.estructura-aplicacion),
   .estructura-aplicacion:has(.comprobante) > :not(main),
   .comprobante-acciones {
     display: none;
+  }
+
+  body:has(.comprobante),
+  body:has(.comprobante) #root,
+  .estructura-aplicacion:has(.comprobante),
+  .estructura-aplicacion:has(.comprobante) main {
+    display: block;
+    width: auto;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: white;
   }
 
   .comprobante {
@@ -152,11 +170,64 @@
     padding: 0;
     border: 0;
     max-width: none;
+    font-size: 10pt;
+    line-height: 1.3;
+    box-shadow: none;
+  }
+
+  .comprobante p {
+    font-size: 10pt;
+    margin: 2pt 0;
+  }
+
+  .comprobante .comprobante-marca {
+    font-size: 18pt;
+  }
+
+  .comprobante h1 {
+    font-size: 18pt;
+    margin: 6pt 0;
+  }
+
+  .comprobante h2 {
+    font-size: 12pt;
+    margin-top: 10pt;
+    padding-top: 6pt;
+  }
+
+  .comprobante table {
+    margin: 10pt 0;
+  }
+
+  .comprobante th,
+  .comprobante td {
+    padding: 5pt 4pt;
+  }
+
+  .comprobante dl {
+    row-gap: 2pt;
+    margin-bottom: 6pt;
+  }
+
+  .comprobante dt:last-of-type,
+  .comprobante dd:last-of-type {
+    font-size: 12pt;
+    padding-top: 4pt;
+  }
+
+  .comprobante .comprobante-aviso {
+    font-size: 9pt;
+    padding-top: 6pt;
+    margin-top: 6pt;
   }
 
   .comprobante tr,
   .comprobante dl,
   .comprobante-aviso {
     break-inside: avoid;
+  }
+
+  .comprobante thead {
+    display: table-header-group;
   }
 }
